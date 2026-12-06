@@ -47,7 +47,7 @@ ERROR: setup_foundation_lite.py could not load the generator ({exc}).
 Since v2.6.0 this file only forwards to the generator in the `core/` package, so it needs
 the full repository, not this single file. Clone the repository and run:
 
-    python generate_foundation.py --project-name "MyProject" --author-name "Your Name"
+    python generate_foundation.py --project-name "MyProject" --author-name "Your Name" --output-dir ../MyProject
 
 See MIGRATION.md ("From Lite v2.5.x to v2.6.0") for details.
 """, file=sys.stderr)

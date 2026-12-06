@@ -585,6 +585,50 @@ class TestNoPresetChoice(unittest.TestCase):
         self.assertTrue(all(options.values()))
 
 
+class TestHelpExamples(unittest.TestCase):
+    """The --help examples that generate files name an output directory (#159).
+
+    Without --output-dir, the generator writes to the current directory, which is the
+    PFT clone itself when the example is copied from there.
+    """
+
+    def test_generating_examples_pass_output_dir(self):
+        examples = [line.strip() for line in build_parser().epilog.splitlines()
+                    if line.strip().startswith("python generate_foundation.py")]
+        generating = [e for e in examples
+                      if not any(flag in e.split() for flag in
+                                 ("--list-presets", "--list-principles", "--list-guides",
+                                  "--config"))]
+        # The count guards against a filter that matches nothing; update it when an
+        # example is added or removed.
+        self.assertEqual(len(generating), 4, generating)
+        for example in generating:
+            with self.subTest(example=example):
+                self.assertIn("--output-dir ../MyProject", example)
+
+    def test_sample_config_names_output_dir(self):
+        """A config file copied from the sample shouldn't write to the current directory."""
+        self.assertIn('"output_dir": "../MyProject"', build_parser().epilog)
+
+    def test_printed_commands_pass_output_dir(self):
+        """Commands printed by the scripts (usage hints, error messages, docstrings)."""
+        root = Path(__file__).resolve().parent.parent
+        not_generating = ("--list-presets", "--list-principles", "--list-guides",
+                          "--config", "--help", "--version")
+        for name in ("generate_foundation.py", "setup_foundation_lite.py"):
+            text = (root / name).read_text(encoding="utf-8")
+            for line in text.splitlines():
+                start = line.find("python generate_foundation.py ")
+                if start == -1:
+                    continue
+                command = line[start:].strip()
+                # Skip non-generating commands, and placeholders such as `generate_foundation.py ...`.
+                if "..." in command or any(token in command.split() for token in not_generating):
+                    continue
+                with self.subTest(file=name, command=command):
+                    self.assertIn("--output-dir ../MyProject", command)
+
+
 class TestCommandLineOnlySettings(unittest.TestCase):
     """Accepting the agreement and overwriting files can't be set in a config file (#93, #113)."""
 

@@ -402,16 +402,16 @@ Templates must be customized for your specific needs.
 
 Examples:
   Interactive mode:
-    python generate_foundation.py --project-name MyProject --author-name "Jane Doe"
+    python generate_foundation.py --project-name MyProject --author-name "Jane Doe" --output-dir ../MyProject
 
   Using a preset:
-    python generate_foundation.py --preset enterprise --project-name MyProject --author-name "Jane Doe"
+    python generate_foundation.py --preset enterprise --project-name MyProject --author-name "Jane Doe" --output-dir ../MyProject
 
   Without a preset (core files plus the options you name):
-    python generate_foundation.py --preset none --include-ci --project-name MyProject --author-name "Jane Doe"
+    python generate_foundation.py --preset none --include-ci --project-name MyProject --author-name "Jane Doe" --output-dir ../MyProject
 
   Non-interactive mode (for CI/scripts):
-    python generate_foundation.py --non-interactive --accept-terms --project-name MyProject --author-name "Jane Doe"
+    python generate_foundation.py --non-interactive --accept-terms --project-name MyProject --author-name "Jane Doe" --output-dir ../MyProject
 
   List available options:
     python generate_foundation.py --list-presets
@@ -425,6 +425,7 @@ Config file format (.foundationrc):
   {
     "project_name": "MyProject",
     "author_name": "Jane Doe",
+    "output_dir": "../MyProject",
     "license": "mit",
     "preset": "standard"
   }

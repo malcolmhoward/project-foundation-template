@@ -14,8 +14,8 @@ BREAKING CHANGES from v2.x:
     - Modular architecture with core/ package
 
 Usage:
-    python generate_foundation.py --project-name "My Project" --author-name "Name"
-    python generate_foundation.py --preset enterprise --all
+    python generate_foundation.py --project-name "My Project" --author-name "Name" --output-dir ../MyProject
+    python generate_foundation.py --preset enterprise --all --project-name "My Project" --author-name "Name" --output-dir ../MyProject
     python generate_foundation.py --list-presets
     python generate_foundation.py --list-principles
     python generate_foundation.py --list-guides
@@ -157,7 +157,7 @@ Use --preset <name> to apply a preset configuration.
     print()
 
     print("""
-Usage: python generate_foundation.py --preset standard --project-name "My Project" --author-name "Name"
+Usage: python generate_foundation.py --preset standard --project-name "My Project" --author-name "Name" --output-dir ../MyProject
 
 For more details on a specific preset, see the documentation.
 """)
@@ -374,8 +374,8 @@ Error: Missing required arguments
 {error_message}
 
 Quick help:
-  python generate_foundation.py --project-name "MyProject" --author-name "Your Name"
-  python generate_foundation.py --preset standard --project-name "MyProject" --author-name "Your Name"
+  python generate_foundation.py --project-name "MyProject" --author-name "Your Name" --output-dir ../MyProject
+  python generate_foundation.py --preset standard --project-name "MyProject" --author-name "Your Name" --output-dir ../MyProject
   python generate_foundation.py --help
 
 Discovery commands:
