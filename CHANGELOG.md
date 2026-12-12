@@ -36,6 +36,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   invalid JSON gave no message. A run with no config file works as before (#150).
 
 ### Fixed
+- The example commands in the scripts' output and docstring now pass `--output-dir ../MyProject`: the four
+  generating examples in `--help`, the `--list-presets` footer, the quick help after missing
+  arguments, the `setup_foundation_lite.py` error message, and the module docstring. The
+  sample config file in `--help` sets `"output_dir"`. Without them, a copied command wrote
+  to the current directory, which is the PFT clone itself when run from there. Tests check
+  the `--help` examples, the sample config, and every generating command in both scripts
+  (#159).
 - The `--list-principles` footer no longer says that `--include-coc` and `--all` select principles; it now
   describes `--include-*` flags and `--all` as including optional templates (#153).
 - The onboarding guide's "Commit your work" step stages files by name and checks `git status`
