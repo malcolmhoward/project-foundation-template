@@ -21,6 +21,11 @@ from core.utils import SCRIPT_VERSION, CONFIG_FILES
 from core.presets import NO_PRESET, PRESET_CHOICES
 
 
+# The folder that holds generate_foundation.py and core/: the PFT clone, or a copy of PFT
+# placed inside another project (for example tools/pft/).
+GENERATOR_FOLDER = Path(__file__).resolve().parent.parent
+
+
 # Map config keys to argument names (supports multiple naming conventions)
 CONFIG_KEY_MAPPING = {
     "project_name": "project_name",
@@ -751,6 +756,30 @@ def apply_preset_to_args(args, preset_config: Dict[str, Any]):
         setattr(args, arg_name, True)
 
     return args
+
+
+def is_generator_folder(output_dir) -> bool:
+    """
+    Return True if `output_dir` is the folder that holds the generator itself.
+
+    WHAT: Compares the output directory with GENERATOR_FOLDER. Only that folder counts:
+          a subfolder of it (such as the dogfooding procedure's ./pft-dogfood-output) and
+          folders above it (such as the root of a project that keeps PFT in tools/pft/)
+          do not.
+    WHY: `--output-dir` defaults to the current directory, and the README's Quick Start
+         leaves the user in the clone. The overwrite check asks whether files may be
+         replaced, not whether this is the right place, and --force-overwrite skips it
+         (#164).
+    HOW: `Path.samefile` compares the folders themselves, so a symbolic link, a different
+         letter case on Windows or macOS, or a spelling such as `sub/..` doesn't hide a
+         match. An output directory that doesn't exist yet can't be this folder.
+    """
+    try:
+        return Path(output_dir).samefile(GENERATOR_FOLDER)
+    except (OSError, TypeError, ValueError):
+        # Missing, unreadable, or not a usable path. Clearer errors for a setting of the
+        # wrong type are tracked in #151; this check only answers yes for a real match.
+        return False
 
 
 def validate_arguments(args, skip_required: bool = False) -> Tuple[bool, str]:

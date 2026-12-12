@@ -42,6 +42,8 @@ from core.config import (
     merge_config_with_args,
     parse_arguments,
     validate_arguments,
+    is_generator_folder,
+    GENERATOR_FOLDER,
     apply_preset_to_args,
     include_option_help,
 )
@@ -308,8 +310,8 @@ def main() -> int:
     Returns:
         Exit code (0 for success, 1 for failure, 2 for invalid configuration: a config
         file that is missing, unreadable, not valid JSON, or not a JSON object, or an
-        invalid "preset" in it; argparse also exits with 2 for invalid command-line
-        arguments)
+        invalid "preset" in it, or an output directory that is the generator's own
+        folder; argparse also exits with 2 for invalid command-line arguments)
     """
     # Parse arguments
     args = parse_arguments()
@@ -358,11 +360,6 @@ def main() -> int:
         if not getattr(args, "quiet", False):
             print(f"Applied preset: {preset_name}")
 
-    # Load plugins if specified
-    plugins_dir = getattr(args, "plugins_dir", None)
-    if plugins_dir:
-        load_plugins(plugins_dir)
-
     # Validate arguments
     is_valid, error_message = validate_arguments(args)
 
@@ -384,6 +381,21 @@ Discovery commands:
   python generate_foundation.py --list-guides
 """)
         return 1
+
+    # Refuse to write into the generator's own folder (#164). The overwrite check in the
+    # generator asks whether files may be replaced, not whether this is the right place,
+    # and --force-overwrite skips it. Nothing has been written yet.
+    if is_generator_folder(args.output_dir):
+        print(f"Error: the output directory is the folder that holds the generator "
+              f"('{GENERATOR_FOLDER}'). Generating here would mix the generated files "
+              "with the generator's own. Choose another folder, for example "
+              "--output-dir ../MyProject.", file=sys.stderr)
+        return 2
+
+    # Load plugins if specified (after the checks above, so a refused run executes no plugin code)
+    plugins_dir = getattr(args, "plugins_dir", None)
+    if plugins_dir:
+        load_plugins(plugins_dir)
 
     # Show banner
     show_banner(quiet=getattr(args, "quiet", False))
