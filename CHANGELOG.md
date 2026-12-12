@@ -22,6 +22,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   stripped; spaces around the `--preset` value on the command line are not (#137).
 
 ### Changed
+- A run whose output directory is the generator's own folder (the PFT clone) now stops with
+  exit code 2 and an error that suggests `--output-dir ../MyProject`, before anything is
+  written. This includes a run from the clone without `--output-dir`, which writes to the
+  current directory by default, and `--force-overwrite` does not bypass it. Before,
+  only the overwrite check stood in the way, and `--force-overwrite` skipped it. Subfolders
+  of the clone, such as the dogfooding procedure's `./pft-dogfood-output`, are still
+  allowed, and so is a project's own root when the project keeps PFT in `tools/pft/` (#164).
 - An invalid `"preset"` in the config file now stops the run with exit code 2 and a message
   that lists the valid choices, and no files are written. Before, it was ignored with a
   warning and only the core files were written. `"preset": ""` and `"preset": null` still
