@@ -322,7 +322,7 @@ git push origin feat/42-your-feature
 - Keep the title short enough that, with the " (#N)" GitHub adds, it fits in 72 characters (65 or fewer while PR numbers have three digits): it becomes the subject of the squash commit (see [Squash Commit Message](#squash-commit-message)), and changing that after the merge means rewriting `main`
 - Fill out the PR template completely
 - Fill in the Reviewer Guide: it tells a reviewer how big the change is, what to read first, and which points need their judgment, so the review starts from a map rather than the diff
-- List every problem you found and didn't fix under Known Issues, with its tracking issue and why it is out of scope, so leaving something out is a recorded decision rather than a silent one
+- List every problem you found and didn't fix under Known Issues, each with a status. A **deferred** problem links the issue that will fix it and says why it is out of scope: `- Problem → #N: **deferred**; why`. An **accepted** problem says why it stays as it is: `- Problem → no issue: **accepted**; why`. Leaving something out is then a recorded decision rather than a silent one, and a deferred problem always has an issue, so it can't be forgotten
 - Link related issues
 - If the change was independently reviewed before you opened the PR, say who or what reviewed it (see [Independent Review](#independent-review))
 
@@ -340,7 +340,7 @@ A maintainer squash-merges the PR, so `main` gets one commit per PR, and that co
 
 - **Subject:** the PR title, plus the " (#N)" that GitHub adds, 72 characters or fewer in total. GitHub fills the merge box's title field from the PR title, so a long title becomes a long subject, and fixing it after the merge would mean rewriting `main`.
 - **Body:** a few prose paragraphs on what changed and why, not the PR's checklists. Write each paragraph as one unwrapped line, with a blank line between paragraphs: the merge box wraps text itself, so line breaks typed in advance show up in the middle of sentences.
-- **Known limitations:** state each item from the PR's Known Issues section with its tracking issue, in the same terms as the issue, so the commit, the PR, and the issue tell the same story.
+- **Known limitations:** state each item from the PR's Known Issues section with its status: a deferred item with its tracking issue, in the issue's own terms, and an accepted item with its reason, so the commit, the PR, and the issue tell the same story.
 - **Issue line:** `Closes #N` for an issue the PR completes and `Refs #N` for one it contributes to. Write each number out (`#1, #2, #3`, not `#1-#3`), because GitHub links each number on its own.
 - **Trailer, last:** a `Co-authored-by:` line for each person or AI model that co-wrote the change.
 
