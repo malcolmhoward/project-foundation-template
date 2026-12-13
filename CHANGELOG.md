@@ -56,6 +56,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - PFT's own PR template and CONTRIBUTING.md give each Known Issues entry a status:
   **deferred**, with the issue that will fix it, or **accepted**, with the reason it stays as
   it is. The squash-message guidance states known limitations the same way (#92).
+- CONTRIBUTING.md and PFT's own PR template ask for a state table when a PR adds or changes
+  an option, a config key, or a default: what a user sees in each state, including the option
+  omitted, with a test for each. Before listing a Known Issue, a contributor checks whether the
+  PR should fix it instead; "the linked issue didn't ask for it" isn't a reason to defer (#92).
 
 ### Fixed
 - `--list-presets` described `standard` as the "Recommended default", although leaving

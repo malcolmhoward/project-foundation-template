@@ -221,6 +221,7 @@ Reviewers evaluate PRs against these criteria:
   - code: a correctness review
   - code that handles credentials, personal data or untrusted input: also an adversarial security and privacy pass
   - documentation: a fact-check of claims, links, numbers and examples
+  - a change to a command-line option, a config key, or a default: run each state in the PR's state table (see [step 6](#6-create-pull-request)), rather than reading only the diff
 - Give the reviewer the change and the context it needs, not the author's conclusions about it.
 - If the change was reviewed before you opened the PR (for example by a different AI model), say so in the PR description, for example "Independent review: a different AI model; findings addressed in the second commit". Otherwise the maintainer's review is the independent review.
 - AI review supplements maintainer review; it does not replace it. A maintainer still approves and merges.
@@ -322,7 +323,23 @@ git push origin feat/42-your-feature
 - Keep the title short enough that, with the " (#N)" GitHub adds, it fits in 72 characters (65 or fewer while PR numbers have three digits): it becomes the subject of the squash commit (see [Squash Commit Message](#squash-commit-message)), and changing that after the merge means rewriting `main`
 - Fill out the PR template completely
 - Fill in the Reviewer Guide: it tells a reviewer how big the change is, what to read first, and which points need their judgment, so the review starts from a map rather than the diff
+- If the PR adds or changes a command-line option, a config key, or a default, add a state table under the Reviewer Guide's "Verify locally". Give it one row for each possible state: the option omitted, each explicit value, the value set in the config file, and combinations that change the output, such as `--quiet` or a run that stops on a check. Each row says what the user sees before the run (`--help`, listings), during it (console output), and after it (generated files and logs). For example, for `--preset`:
+
+  | State | Before the run | During the run | After the run |
+  |---|---|---|---|
+  | `--preset` omitted | `--help`: "standard is recommended" | "No preset applied", then the recommended preset | the core files plus the flags given |
+  | `--preset standard` | the same | "Applied preset: standard" | the standard preset's files |
+  | `--preset standard --quiet` | the same | nothing about presets | the standard preset's files |
+
+  Name the end-to-end test for each row, or say why it needs none. The row with the option omitted matters most: it is the most common state and tends to get the least feedback, and reading a diff checks wording, not states. When you claim the tool already says or does something, name the state and the command that showed it
 - List every problem you found and didn't fix under Known Issues, each with a status. A **deferred** problem links the issue that will fix it and says why it is out of scope: `- Problem → #N: **deferred**; why`. An **accepted** problem says why it stays as it is: `- Problem → no issue: **accepted**; why`. Leaving something out is then a recorded decision rather than a silent one, and a deferred problem always has an issue, so it can't be forgotten
+- Before you list a problem there, check whether this PR should fix it instead. Fix it in this PR when all four of these are true:
+  1. **Same problem:** it shares the linked issue's cause or harm, so fixing it completes the issue rather than adding to it
+  2. **Small and local:** it touches the same files, fits in the same review, and gets its own test
+  3. **No new decision:** it needs no choice the issue didn't settle, such as a breaking change, a new design, or a policy question
+  4. **Known wrong if shipped:** merging without it would leave something known to be wrong, especially a state in which the user sees nothing about the change
+
+  Otherwise defer it, or accept it if the current state is the intended end state. That the linked issue didn't ask for the fix is not a reason on its own: grow the PR's scope and add the item to the issue's proposed fix, so the issue, the PR, and the squash message agree
 - Link related issues
 - If the change was independently reviewed before you opened the PR, say who or what reviewed it (see [Independent Review](#independent-review))
 
