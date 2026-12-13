@@ -333,7 +333,7 @@ git push origin feat/42-your-feature
 
   Name the end-to-end test for each row, or say why it needs none. The row with the option omitted matters most: it is the most common state and tends to get the least feedback, and reading a diff checks wording, not states. When you claim the tool already says or does something, name the state and the command that showed it
 - List every problem you found and didn't fix under Known Issues, each with a status. A **deferred** problem links the issue that will fix it and says why it is out of scope: `- Problem → #N: **deferred**; why`. An **accepted** problem says why it stays as it is: `- Problem → no issue: **accepted**; why`. Leaving something out is then a recorded decision rather than a silent one, and a deferred problem always has an issue, so it can't be forgotten
-- Before you list a problem there, check whether this PR should fix it instead. Fix it here when all four hold:
+- Before you list a problem there, check whether this PR should fix it instead. Fix it in this PR when all four of these are true:
   1. **Same problem:** it shares the linked issue's cause or harm, so fixing it completes the issue rather than adding to it
   2. **Small and local:** it touches the same files, fits in the same review, and gets its own test
   3. **No new decision:** it needs no choice the issue didn't settle, such as a breaking change, a new design, or a policy question
