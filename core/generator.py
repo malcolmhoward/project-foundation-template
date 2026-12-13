@@ -621,7 +621,21 @@ Generating template in 3 seconds...
 
         if success:
             for log_file in created_logs:
-                print(f"📋 Generated: {Path(log_file).name}")
+                print(f"📋 Generated: {self._display_path(Path(log_file))}")
+
+    def _display_path(self, filepath: Path) -> str:
+        """Return the path to print for a written file (#161).
+
+        A file inside the output directory is shown relative to it (`docs/adr/README.md`),
+        so two files with the same name can be told apart. A file outside it, such as a
+        generation log written with --log-to, is shown as given. (write_file records such
+        a file by name only, but only the log can be written outside, and the log isn't
+        listed in generated_files.)
+        """
+        try:
+            return filepath.resolve().relative_to(Path(self.args.output_dir).resolve()).as_posix()
+        except ValueError:
+            return str(filepath)
 
     def write_file(self, filepath: Path, content: str):
         """Write file and track what was generated.
@@ -637,7 +651,7 @@ Generating template in 3 seconds...
             recorded = filepath.name
         self.generated_files.append(recorded)
         if not self._planning:
-            print(f"✅ Generated: {filepath.name}")
+            print(f"✅ Generated: {self._display_path(filepath)}")
 
     def log_usage_locally(self, success: bool):
         """Log usage locally for accountability."""
