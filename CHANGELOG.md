@@ -60,6 +60,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   an option, a config key, or a default: what a user sees in each state, including the option
   omitted, with a test for each. Before listing a Known Issue, a contributor checks whether the
   PR should fix it instead; "the linked issue didn't ask for it" isn't a reason to defer (#92).
+- CONTRIBUTING.md adds a documentation check before each release: at least two independent
+  reviewers read README.md, CONTRIBUTING.md, GLOSSARY.md, ROADMAP.md, and CLAUDE.md against
+  the code and for clarity, report without editing, and each finding is fixed before the tag
+  or tracked in an issue. The release PR links the reports and changes the version, the
+  advisory expiration date, and the CHANGELOG date together. A new test,
+  `tests/test_docs_consistency.py`, checks on every PR that links between the repository's
+  own Markdown files resolve, that the issue and PR templates link with full addresses, and
+  that the current version stated in CHANGELOG.md, README.md, CLAUDE.md, and SECURITY.md
+  matches `core/utils.py` (#153).
 
 ### Fixed
 - `--list-presets` described `standard` as the "Recommended default", although leaving
@@ -76,6 +85,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   to the current directory, which is the PFT clone itself when run from there. Tests check
   the `--help` examples, the sample config, and every generating command in both scripts
   (#159).
+- The links at the end of PFT's own PR template and feature request template, to the Ethical
+  Framework and the Ethical Review Process, were relative, so in a PR description or an issue
+  they pointed to pages that don't exist; they now use full addresses (#153).
 - The `--list-principles` footer no longer says that `--include-coc` and `--all` select principles; it now
   describes `--include-*` flags and `--all` as including optional templates (#153).
 - The onboarding guide's "Commit your work" step stages files by name and checks `git status`

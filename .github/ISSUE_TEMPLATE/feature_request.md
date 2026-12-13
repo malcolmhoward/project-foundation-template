@@ -106,5 +106,5 @@ If you've evaluated this feature:
 <!-- - Any future mitigations planned -->
 
 ---
-*Feature requests must align with our [Ethical Framework](../../ETHICS.md) and pass Principle Zero.*
-*See [Ethical Review Process](../../docs/ethical-review/README.md) for guidance on completing this assessment.*
+*Feature requests must align with our [Ethical Framework](https://github.com/malcolmhoward/project-foundation-template/blob/main/ETHICS.md) and pass Principle Zero.*
+*See [Ethical Review Process](https://github.com/malcolmhoward/project-foundation-template/blob/main/docs/ethical-review/README.md) for guidance on completing this assessment.*
