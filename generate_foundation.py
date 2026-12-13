@@ -43,7 +43,7 @@ from core.config import (
     parse_arguments,
     validate_arguments,
     is_generator_folder,
-    GENERATOR_FOLDER,
+    generator_folder_error,
     apply_preset_to_args,
     include_option_help,
 )
@@ -384,12 +384,10 @@ Discovery commands:
 
     # Refuse to write into the generator's own folder (#164). The overwrite check in the
     # generator asks whether files may be replaced, not whether this is the right place,
-    # and --force-overwrite skips it. Nothing has been written yet.
+    # and --force-overwrite skips it. Nothing has been written yet. The generator's run()
+    # checks again, for code that uses the class directly; this check gives exit code 2.
     if is_generator_folder(args.output_dir):
-        print(f"Error: the output directory is the folder that holds the generator "
-              f"('{GENERATOR_FOLDER}'). Generating here would mix the generated files "
-              "with the generator's own. Choose another folder, for example "
-              "--output-dir ../MyProject.", file=sys.stderr)
+        print(generator_folder_error(), file=sys.stderr)
         return 2
 
     # Load plugins if specified (after the checks above, so a refused run executes no plugin code)

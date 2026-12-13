@@ -9,6 +9,7 @@ for better modularity and testability.
 """
 
 import json
+import sys
 import tempfile
 import time
 from datetime import date, datetime
@@ -19,7 +20,7 @@ from core.utils import (
     OFFICIAL_REPO,
     EXPIRATION_DATE,
 )
-from core.config import preset_enabled_args
+from core.config import generator_folder_error, is_generator_folder, preset_enabled_args
 from core.presets import get_preset
 
 from core.education import (
@@ -87,6 +88,13 @@ class EthicalFoundationGenerator:
 
     def run(self):
         """Main execution with ethical safeguards."""
+        # Refuse the generator's own folder before anything else (#164). The command line
+        # checks this too, to exit with code 2; this check covers code that uses the class
+        # directly, as the other safeguards in run() do.
+        if is_generator_folder(self.args.output_dir):
+            print(generator_folder_error(), file=sys.stderr)
+            return False
+
         # Check expiration
         if not self.check_version_advisory():
             return False

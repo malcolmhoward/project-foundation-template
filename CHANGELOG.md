@@ -28,7 +28,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   current directory by default, and `--force-overwrite` does not bypass it. Before,
   only the overwrite check stood in the way, and `--force-overwrite` skipped it. Subfolders
   of the clone, such as the dogfooding procedure's `./pft-dogfood-output`, are still
-  allowed, and so is a project's own root when the project keeps PFT in `tools/pft/` (#164).
+  allowed, and so is a project's own root when the project keeps PFT in `tools/pft/`. Code
+  that uses `EthicalFoundationGenerator` directly gets the same refusal: `run()` prints the
+  error and returns False (#164).
 - An invalid `"preset"` in the config file now stops the run with exit code 2 and a message
   that lists the valid choices, and no files are written. Before, it was ignored with a
   warning and only the core files were written. `"preset": ""` and `"preset": null` still

@@ -782,6 +782,14 @@ def is_generator_folder(output_dir) -> bool:
         return False
 
 
+def generator_folder_error() -> str:
+    """The error shown when the output directory is the generator's own folder (#164)."""
+    return (f"Error: the output directory is the folder that holds the generator "
+            f"('{GENERATOR_FOLDER}'). Generating here would mix the generated files with "
+            "the generator's own. Choose another folder, for example "
+            "--output-dir ../MyProject.")
+
+
 def validate_arguments(args, skip_required: bool = False) -> Tuple[bool, str]:
     """
     Validate that required arguments are provided.
