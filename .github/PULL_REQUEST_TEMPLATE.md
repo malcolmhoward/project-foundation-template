@@ -8,11 +8,11 @@
 - **Shape:** <!-- what kind of change this is, and how much of it is moved or renamed rather than new -->
 - **Reading order:** <!-- the files or sections to read, in order, with links -->
 - **Needs judgment:** <!-- decisions the maintainer should make or confirm, as opposed to facts they can check -->
-- **Verify locally:** <!-- commands a reviewer can run, and what they should show -->
+- **Verify locally:** <!-- commands a reviewer can run, and what they should show. For an option, a config key, or a default, add a state table (CONTRIBUTING.md, step 6) -->
 - **Not covered:** <!-- what this PR deliberately leaves out, with the issue that tracks it -->
 
 ## Known Issues
-*Every problem found while writing or reviewing this PR, and not fixed in it: one line each, with a status. **Deferred** links the issue that will fix it and says why it is out of scope here; **accepted** says why it stays as it is, so no issue is needed. Write "None." if there are none.*
+*Every problem found while writing or reviewing this PR, and not fixed in it: one line each, with a status. **Deferred** links the issue that will fix it and says why it is out of scope here; **accepted** says why it stays as it is, so no issue is needed. Fix a problem here instead when all four hold: (1) it shares the linked issue's cause; (2) it fits in this review, with a test of its own; (3) it needs no new decision; (4) without it, the PR would ship something known to be wrong. "The issue didn't ask for it" isn't a reason to defer. Write "None." if there are none.*
 
 <!-- - Problem → #issue: **deferred**; why it is out of scope here -->
 <!-- - Problem → no issue: **accepted**; why it stays as it is -->
