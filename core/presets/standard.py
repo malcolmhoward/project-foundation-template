@@ -17,7 +17,7 @@ This preset is for:
 
 STANDARD_PRESET = {
     "name": "standard",
-    "description": "Recommended default - adds GitHub templates and CI to light",
+    "description": "Recommended starting point - adds GitHub templates and CI to light",
     "principles": [
         "readme",
         "contributing",

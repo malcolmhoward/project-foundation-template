@@ -7,6 +7,7 @@ import unittest
 
 from core.presets import (
     PRESETS,
+    RECOMMENDED_PRESET,
     DEFAULT_PRESET,
     NO_PRESET,
     PRESET_CHOICES,
@@ -30,9 +31,45 @@ class TestPresetsDefinition(unittest.TestCase):
         for name in expected:
             self.assertIn(name, PRESETS)
 
-    def test_default_preset_is_standard(self):
-        """Default preset should be standard."""
-        self.assertEqual(DEFAULT_PRESET, "standard")
+    def test_recommended_preset_is_standard(self):
+        """The recommended starting point is a real preset: standard."""
+        self.assertEqual(RECOMMENDED_PRESET, "standard")
+        self.assertIn(RECOMMENDED_PRESET, PRESETS)
+
+    def test_default_preset_is_a_deprecated_alias(self):
+        """DEFAULT_PRESET stays for one release, as an alias (#168)."""
+        self.assertEqual(DEFAULT_PRESET, RECOMMENDED_PRESET)
+
+    def test_no_preset_description_or_help_says_default(self):
+        """No preset is applied unless --preset is given (#138), so none is "the default" (#168)."""
+        import os
+        import re
+        import subprocess
+        import sys
+        from pathlib import Path
+        for name, preset in PRESETS.items():
+            with self.subTest(preset=name):
+                self.assertNotRegex(preset.get("description", ""), r"(?i)\bdefault\b")
+
+        script = Path(__file__).resolve().parent.parent / "generate_foundation.py"
+        env = dict(os.environ, PYTHONIOENCODING="utf-8")
+
+        def run(option):
+            return subprocess.run([sys.executable, str(script), option], capture_output=True,
+                                  text=True, encoding="utf-8", env=env, check=True).stdout
+
+        # --help: the --preset entry runs from "--preset" to the next option. argparse
+        # wraps help text, so compare with whitespace collapsed.
+        help_text = run("--help")
+        start = help_text.index("\n  --preset ")
+        end = help_text.index("\n  --", start + 1)
+        preset_help = " ".join(help_text[start:end].split())
+        self.assertNotRegex(preset_help, r"(?i)\bdefault\b")
+        self.assertIn(f"{RECOMMENDED_PRESET} is recommended", preset_help)
+
+        listing = run("--list-presets")
+        self.assertNotRegex(listing, r"(?i)\bdefault\b")
+        self.assertIn(f"Start from '{RECOMMENDED_PRESET}'", listing)
 
     def test_presets_count(self):
         """Should have exactly 5 presets."""

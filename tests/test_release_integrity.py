@@ -281,6 +281,43 @@ class TestPresetsAndListings:
         assert r.returncode == 0, r.stdout + r.stderr
         assert json.loads(r.stdout.split("--- JSON OUTPUT ---", 1)[1])["preset"] is None
 
+    _HINT = "To start from the recommended preset instead, use --preset standard."
+
+    def test_leaving_preset_out_says_so_and_names_the_recommended_preset(self, tmp_path, home):
+        """A user who expected standard to apply by itself learns that it didn't (#168)."""
+        r = generate(tmp_path / "out", home)
+        assert r.returncode == 0, r.stdout + r.stderr
+        lines = r.stdout.splitlines()
+        assert "No preset applied: core files plus the --include-* flags or --all given." in lines
+        assert self._HINT in lines
+        # Printed before any file is written.
+        assert lines.index(self._HINT) < next(
+            i for i, line in enumerate(lines) if "Generated:" in line)
+
+    @pytest.mark.parametrize("extra", [("--preset", "none"), ("--preset", "standard"),
+                                       ("--quiet",)])
+    def test_hint_only_when_preset_is_left_out(self, tmp_path, home, extra):
+        """--preset none is a choice, a named preset applies, and --quiet prints neither."""
+        r = generate(tmp_path / "out", home, *extra)
+        assert r.returncode == 0, r.stdout + r.stderr
+        assert self._HINT not in r.stdout
+
+    @pytest.mark.parametrize("value", ["none", "NONE"])
+    def test_no_hint_for_preset_none_in_config_file(self, tmp_path, home, value):
+        """`"preset": "none"` in the config file is a choice too."""
+        r = generate(tmp_path / "out", home, "--config", self._config(tmp_path, value))
+        assert r.returncode == 0, r.stdout + r.stderr
+        assert "No preset applied" in r.stdout
+        assert self._HINT not in r.stdout
+
+    def test_no_hint_when_the_run_stops_on_missing_arguments(self, tmp_path, home):
+        """A run that stops before generating doesn't end with advice about presets."""
+        r = run("generate_foundation.py", "--project-name", "Demo", "--non-interactive",
+                "--accept-terms", "--output-dir", str(tmp_path / "out"), home=home)
+        assert r.returncode == 1, r.stdout + r.stderr
+        assert "Missing required arguments" in r.stdout
+        assert self._HINT not in r.stdout
+
     def test_preset_in_config_file_in_any_case(self, tmp_path, home):
         out = tmp_path / "out"
         r = generate(out, home, "--config", self._config(tmp_path, "Standard"))
@@ -321,7 +358,9 @@ class TestPresetsAndListings:
         out = tmp_path / "out"
         r = generate(out, home, "--config", self._config(tmp_path, value), "--export-json")
         assert r.returncode == 0, r.stdout + r.stderr
-        assert "Applied preset" not in r.stdout and "No preset applied" not in r.stdout
+        assert "Applied preset" not in r.stdout
+        assert "No preset applied" in r.stdout
+        assert self._HINT in r.stdout
         assert json.loads(r.stdout.split("--- JSON OUTPUT ---", 1)[1])["preset"] is None
         assert (out / "README.md").exists()
         assert not (out / "CODE_OF_CONDUCT.md").exists()
@@ -610,6 +649,7 @@ class TestGeneratorFolderRefused:
         assert "--output-dir ../MyProject" in r.stderr
         assert "Traceback" not in r.stdout + r.stderr
         assert "generating ethical project governance" not in r.stdout, "the banner was shown"
+        assert "recommended preset" not in r.stdout, "the preset hint was shown (#168)"
         assert self._files(copy) == before, "files were written into the generator's folder"
         assert not any(home.iterdir()), "the usage log was written before the refusal"
 

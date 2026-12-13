@@ -62,6 +62,7 @@ from core.generator import EthicalFoundationGenerator
 
 from core.presets import (
     PRESETS,
+    RECOMMENDED_PRESET,
     DEFAULT_PRESET,
     NO_PRESET,
     get_preset,
@@ -135,7 +136,8 @@ __all__ = [
     "EthicalFoundationGenerator",
     # Presets
     "PRESETS",
-    "DEFAULT_PRESET",
+    "RECOMMENDED_PRESET",
+    "DEFAULT_PRESET",  # deprecated alias of RECOMMENDED_PRESET for one release (#168)
     "NO_PRESET",
     "get_preset",
     "list_presets",

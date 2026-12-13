@@ -35,9 +35,14 @@ PRESETS = {
     "enterprise": ENTERPRISE_PRESET,
 }
 
-# Recommended preset. The generator does not apply it automatically: with no
-# --preset, only the core files and the --include-* flags given are generated.
-DEFAULT_PRESET = "standard"
+# The recommended starting point, named in --help and --list-presets. The generator does
+# not apply it automatically: with no --preset, only the core files and the --include-*
+# flags given are generated.
+RECOMMENDED_PRESET = "standard"
+
+# Deprecated alias for RECOMMENDED_PRESET, kept for one release because core exports it
+# (#168). The old name suggested a fallback the generator never applied.
+DEFAULT_PRESET = RECOMMENDED_PRESET
 
 # The --preset choice that applies no preset. Given on the command line, it also
 # overrides a "preset" set in the config file; leaving --preset out does not.
@@ -90,6 +95,7 @@ def get_preset_description(name: str) -> str:
 
 __all__ = [
     "PRESETS",
+    "RECOMMENDED_PRESET",
     "DEFAULT_PRESET",
     "NO_PRESET",
     "PRESET_CHOICES",
