@@ -465,6 +465,49 @@ class TestImportFromPackage(unittest.TestCase):
         self.assertIn("EthicalFoundationGenerator", core.__all__)
 
 
+class TestGeneratedLinesShowPaths(unittest.TestCase):
+    """The "Generated:" lines show each file's path in the output folder (#161).
+
+    Before, only the file name was printed, so README.md and docs/adr/README.md looked the same.
+    """
+
+    def test_adr_run_shows_both_readme_paths(self):
+        with tempfile.TemporaryDirectory() as tmpdir:
+            generator = EthicalFoundationGenerator(create_mock_args(output_dir=tmpdir,
+                                                                    include_adr=True))
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                self.assertTrue(generator.generate_foundation())
+            lines = out.getvalue().splitlines()
+            self.assertIn("✅ Generated: README.md", lines)
+            self.assertIn("✅ Generated: docs/adr/README.md", lines)
+            # The project README is printed once, not mistaken for the ADR README.
+            self.assertEqual(lines.count("✅ Generated: README.md"), 1)
+
+    def test_generation_log_written_elsewhere_is_shown_with_its_path(self):
+        """--log-to puts the log outside the output folder; its line shows where."""
+        with tempfile.TemporaryDirectory() as out_dir, tempfile.TemporaryDirectory() as other:
+            log_path = Path(other) / "GENERATION_LOG.md"
+            generator = EthicalFoundationGenerator(create_mock_args(
+                output_dir=out_dir, include_generation_log=True, log_format="md",
+                log_to=str(log_path), force_overwrite=False))
+            generator.generated_files = ["README.md"]
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                generator.generate_generation_log()
+            self.assertTrue(log_path.is_file())
+            self.assertIn(f"📋 Generated: {log_path}", out.getvalue().splitlines())
+
+    def test_file_outside_the_output_folder_is_shown_as_given(self):
+        """A generation log written with --log-to can be outside the output folder."""
+        with tempfile.TemporaryDirectory() as out_dir, tempfile.TemporaryDirectory() as other:
+            generator = EthicalFoundationGenerator(create_mock_args(output_dir=out_dir))
+            elsewhere = Path(other) / "GENERATION_LOG.md"
+            self.assertEqual(generator._display_path(elsewhere), str(elsewhere))
+            inside = Path(out_dir) / "logs" / "GENERATION_LOG.md"
+            self.assertEqual(generator._display_path(inside), "logs/GENERATION_LOG.md")
+
+
 class TestRunRefusesGeneratorFolder(unittest.TestCase):
     """run() refuses the generator's own folder for code that uses the class directly (#164).
 

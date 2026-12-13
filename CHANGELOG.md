@@ -48,6 +48,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   it is. The squash-message guidance states known limitations the same way (#92).
 
 ### Fixed
+- The "Generated:" lines show each file's path in the output folder, such as
+  `docs/adr/README.md`, matching the generation log; before, only the file name was printed,
+  so two files with the same name looked the same. A generation log written outside the
+  output folder with `--log-to` is shown with its path as given (#161).
 - The example commands in the scripts' output and docstring now pass `--output-dir ../MyProject`: the four
   generating examples in `--help`, the `--list-presets` footer, the quick help after missing
   arguments, the `setup_foundation_lite.py` error message, and the module docstring. The
