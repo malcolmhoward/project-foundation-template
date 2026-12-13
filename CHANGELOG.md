@@ -23,9 +23,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 - `core.presets` and `core` export the recommended preset's name as `RECOMMENDED_PRESET`.
-  `DEFAULT_PRESET` remains as a deprecated alias for one release; the generator never applied
-  it as a default, so the old name described a fallback that doesn't exist. The `--preset` help
-  and `--list-presets` read the name from `RECOMMENDED_PRESET` (#168).
+  The generator never applied `DEFAULT_PRESET` as a default, so the old name described a
+  fallback that doesn't exist. `DEFAULT_PRESET` still works until after v3.8.0, but each use
+  raises a `DeprecationWarning`, and it is no longer in `__all__`. The `--preset` help and
+  `--list-presets` read the name from `RECOMMENDED_PRESET` (#168).
 - A run without `--preset` now says "No preset applied" before writing anything, as
   `--preset none` already did, and, once the run's checks pass, names `--preset standard` as
   the recommended starting point; before, it said nothing about presets. `--quiet` leaves

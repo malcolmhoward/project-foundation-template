@@ -63,7 +63,6 @@ from core.generator import EthicalFoundationGenerator
 from core.presets import (
     PRESETS,
     RECOMMENDED_PRESET,
-    DEFAULT_PRESET,
     NO_PRESET,
     get_preset,
     list_presets,
@@ -137,7 +136,6 @@ __all__ = [
     # Presets
     "PRESETS",
     "RECOMMENDED_PRESET",
-    "DEFAULT_PRESET",  # deprecated alias of RECOMMENDED_PRESET for one release (#168)
     "NO_PRESET",
     "get_preset",
     "list_presets",
@@ -168,3 +166,16 @@ __all__ = [
     "get_guides_by_complexity",
     "list_all_guides",
 ]
+
+
+def __getattr__(name):
+    """Serve the deprecated DEFAULT_PRESET with a DeprecationWarning (#168, PEP 562).
+
+    It is no longer in __all__, so `from core import *` doesn't trigger the warning.
+    """
+    if name == "DEFAULT_PRESET":
+        import warnings
+        from core.presets import DEPRECATED_DEFAULT_PRESET_MESSAGE
+        warnings.warn(DEPRECATED_DEFAULT_PRESET_MESSAGE, DeprecationWarning, stacklevel=2)
+        return RECOMMENDED_PRESET
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")

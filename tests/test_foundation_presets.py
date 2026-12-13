@@ -8,7 +8,6 @@ import unittest
 from core.presets import (
     PRESETS,
     RECOMMENDED_PRESET,
-    DEFAULT_PRESET,
     NO_PRESET,
     PRESET_CHOICES,
     MINIMAL_PRESET,
@@ -36,9 +35,32 @@ class TestPresetsDefinition(unittest.TestCase):
         self.assertEqual(RECOMMENDED_PRESET, "standard")
         self.assertIn(RECOMMENDED_PRESET, PRESETS)
 
-    def test_default_preset_is_a_deprecated_alias(self):
-        """DEFAULT_PRESET stays for one release, as an alias (#168)."""
-        self.assertEqual(DEFAULT_PRESET, RECOMMENDED_PRESET)
+    def test_default_preset_is_a_deprecated_alias_that_warns(self):
+        """DEFAULT_PRESET still works for one release, and each use warns (#168)."""
+        import core
+        import core.presets
+        for module in (core.presets, core):
+            with self.subTest(module=module.__name__):
+                with self.assertWarnsRegex(DeprecationWarning, "use RECOMMENDED_PRESET"):
+                    self.assertEqual(module.DEFAULT_PRESET, RECOMMENDED_PRESET)
+                with self.assertWarns(DeprecationWarning):
+                    exec(f"from {module.__name__} import DEFAULT_PRESET", {})
+                self.assertNotIn("DEFAULT_PRESET", module.__all__)
+
+    def test_current_names_do_not_warn(self):
+        """Only the deprecated name warns; other names, and missing ones, behave as before."""
+        import warnings
+        import core
+        import core.presets
+        with warnings.catch_warnings():
+            warnings.simplefilter("error")
+            from core import RECOMMENDED_PRESET as from_core  # noqa: F401
+            from core.presets import RECOMMENDED_PRESET as from_presets  # noqa: F401
+            exec("from core import *", {})
+            exec("from core.presets import *", {})
+        for module in (core.presets, core):
+            with self.subTest(module=module.__name__), self.assertRaises(AttributeError):
+                module.NO_SUCH_NAME
 
     def test_no_preset_description_or_help_says_default(self):
         """No preset is applied unless --preset is given (#138), so none is "the default" (#168)."""
