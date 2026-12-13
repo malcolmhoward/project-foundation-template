@@ -12,9 +12,10 @@
 - **Not covered:** <!-- what this PR deliberately leaves out, with the issue that tracks it -->
 
 ## Known Issues
-*Every problem found while writing or reviewing this PR, and not fixed in it: one line each, with its tracking issue and the reason it is out of scope. Write "None." if there are none.*
+*Every problem found while writing or reviewing this PR, and not fixed in it: one line each, with a status. **Deferred** links the issue that will fix it and says why it is out of scope here; **accepted** says why it stays as it is, so no issue is needed. Write "None." if there are none.*
 
-<!-- - Problem → #issue: why it is out of scope -->
+<!-- - Problem → #issue: **deferred**; why it is out of scope here -->
+<!-- - Problem → no issue: **accepted**; why it stays as it is -->
 
 ## Type of Change
 - [ ] Bug fix (non-breaking change that fixes an issue)

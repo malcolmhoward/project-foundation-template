@@ -43,6 +43,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   without the file's settings: a missing `--config` file gave a warning, a `--config` file
   with invalid JSON gave an error message, and a file found in the current directory with
   invalid JSON gave no message. A run with no config file works as before (#150).
+- PFT's own PR template and CONTRIBUTING.md give each Known Issues entry a status:
+  **deferred**, with the issue that will fix it, or **accepted**, with the reason it stays as
+  it is. The squash-message guidance states known limitations the same way (#92).
 
 ### Fixed
 - The example commands in the scripts' output and docstring now pass `--output-dir ../MyProject`: the four
