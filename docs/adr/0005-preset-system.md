@@ -8,7 +8,8 @@ Accepted (implemented with two differences; see the notes below)
 `--preset` is left out. With no preset, it writes the core files plus the `--include-*`
 flags given, so the "Use default preset" example and the `DEFAULT_PRESET` fallback under
 Implementation below describe the original design, not the code. `RECOMMENDED_PRESET`
-(called `DEFAULT_PRESET` until #168, which keeps the old name as a deprecated alias) names
+(called `DEFAULT_PRESET` until #168, which keeps the old name as a deprecated alias that
+warns on each use, until #170 removes it) names
 the recommended preset. A preset also never turns off a feature requested with an
 `--include-*` flag, `--all`, or the config file; flags add to the preset's files.
 

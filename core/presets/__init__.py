@@ -41,8 +41,8 @@ PRESETS = {
 RECOMMENDED_PRESET = "standard"
 
 # DEFAULT_PRESET was the old name of RECOMMENDED_PRESET. It suggested a fallback the
-# generator never applied (#168). It still works for one release, because core exported
-# it, but each use warns: a deprecated name that stays silent gives no sign it is going.
+# generator never applied (#168). It still works through v3.8.0, because core exported it,
+# but each use warns: a deprecated name that stays silent gives no sign it is going (#170).
 DEPRECATED_DEFAULT_PRESET_MESSAGE = (
     "DEFAULT_PRESET is deprecated and will be removed after v3.8.0; use RECOMMENDED_PRESET. "
     "The generator never applied it as a default: with no --preset, no preset is applied.")

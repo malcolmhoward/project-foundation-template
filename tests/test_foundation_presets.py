@@ -47,6 +47,16 @@ class TestPresetsDefinition(unittest.TestCase):
                     exec(f"from {module.__name__} import DEFAULT_PRESET", {})
                 self.assertNotIn("DEFAULT_PRESET", module.__all__)
 
+    def test_deprecation_warning_points_at_the_caller(self):
+        """stacklevel=2: the warning names the line that used the old name, not core."""
+        import core
+        import core.presets
+        for module in (core.presets, core):
+            with self.subTest(module=module.__name__):
+                with self.assertWarns(DeprecationWarning) as caught:
+                    module.DEFAULT_PRESET
+                self.assertEqual(caught.filename, __file__)
+
     def test_current_names_do_not_warn(self):
         """Only the deprecated name warns; other names, and missing ones, behave as before."""
         import warnings
@@ -63,7 +73,10 @@ class TestPresetsDefinition(unittest.TestCase):
                 module.NO_SUCH_NAME
 
     def test_no_preset_description_or_help_says_default(self):
-        """No preset is applied unless --preset is given (#138), so none is "the default" (#168)."""
+        """No preset is applied unless --preset is given (#138), so none is "the default".
+
+        See #168.
+        """
         import os
         import re
         import subprocess
