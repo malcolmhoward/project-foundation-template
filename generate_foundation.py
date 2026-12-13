@@ -53,6 +53,7 @@ from core.generator import EthicalFoundationGenerator
 from core.presets import (
     PRESETS,
     NO_PRESET,
+    RECOMMENDED_PRESET,
     get_preset,
     list_presets as get_preset_names,
     get_preset_description,
@@ -146,7 +147,8 @@ Use --preset <name> to apply a preset configuration.
     print(f"               given. On the command line, --preset {NO_PRESET} also overrides a preset")
     print("               set in the config file; leaving --preset out does not.")
     print("  Best for:    Choosing your governance file by file")
-    print("  Note:        Start from 'standard' if you are unsure: it is the recommended")
+    print(f"  Note:        Start from '{RECOMMENDED_PRESET}' if you are unsure: it is the "
+          "recommended")
     print("               starting point. Leaving a file out is a choice to make knowingly.")
     print("  Adds:        Each flag adds files, with or without a preset:")
     # --all first: it is the one flag that stands for most of the others.
@@ -351,14 +353,21 @@ def main() -> int:
     # NO_PRESET applies nothing. Given on the command line, it has already kept
     # merge_config_with_args from filling in the config file's preset.
     preset_name = getattr(args, "preset", None)
+    quiet = getattr(args, "quiet", False)
     if preset_name == NO_PRESET:
-        if not getattr(args, "quiet", False):
+        if not quiet:
             print("No preset applied: core files plus the --include-* flags or --all given.")
     elif preset_name:
         # argparse and normalize_config_preset() have already checked the name.
         args = apply_preset_to_args(args, get_preset(preset_name))
-        if not getattr(args, "quiet", False):
+        if not quiet:
             print(f"Applied preset: {preset_name}")
+    elif not quiet:
+        # --preset was left out (or the config file's "preset" is empty). Say so: a user who
+        # expected the recommended preset to apply by itself learns here, before any file
+        # is written, that it doesn't (#168). The hint naming it is printed below, once the
+        # run is known to go ahead.
+        print("No preset applied: core files plus the --include-* flags or --all given.")
 
     # Validate arguments
     is_valid, error_message = validate_arguments(args)
@@ -389,6 +398,12 @@ Discovery commands:
     if is_generator_folder(args.output_dir):
         print(generator_folder_error(), file=sys.stderr)
         return 2
+
+    # Name the recommended preset when none was chosen (#168). Printed only after the
+    # checks above, so a run that stops there doesn't end with advice about presets. An
+    # explicit --preset none gets no hint, because that user chose no preset.
+    if not preset_name and not quiet:
+        print(f"To start from the recommended preset instead, use --preset {RECOMMENDED_PRESET}.")
 
     # Load plugins if specified (after the checks above, so a refused run executes no plugin code)
     plugins_dir = getattr(args, "plugins_dir", None)

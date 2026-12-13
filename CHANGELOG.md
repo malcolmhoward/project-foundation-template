@@ -22,6 +22,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   stripped; spaces around the `--preset` value on the command line are not (#137).
 
 ### Changed
+- `core.presets` and `core` export the recommended preset's name as `RECOMMENDED_PRESET`.
+  The generator never applied `DEFAULT_PRESET` as a default, so the old name described a
+  fallback that doesn't exist. `DEFAULT_PRESET` still works through v3.8.0, but each use
+  issues a `DeprecationWarning`, and it is no longer in `__all__`, so `from core import *`
+  no longer brings it in. It will be removed after v3.8.0 (#170). The `--preset` help and
+  `--list-presets` read the name from `RECOMMENDED_PRESET` (#168).
+- A run without `--preset` now says "No preset applied" before writing anything, as
+  `--preset none` already did, and, once the run's checks pass, names `--preset standard` as
+  the recommended starting point; before, it said nothing about presets. `--quiet` leaves
+  both lines out (#168).
 - A run whose output directory is the generator's own folder (the PFT clone) now stops with
   exit code 2 and an error that suggests `--output-dir ../MyProject`, before anything is
   written. This includes a run from the clone without `--output-dir`, which writes to the
@@ -48,6 +58,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   it is. The squash-message guidance states known limitations the same way (#92).
 
 ### Fixed
+- `--list-presets` described `standard` as the "Recommended default", although leaving
+  `--preset` out applies no preset; it now says "Recommended starting point". ADR 0005 no
+  longer marks `standard` as the default (#168).
 - The "Generated:" lines show each file's path in the output folder, such as
   `docs/adr/README.md`, matching the generation log; before, only the file name was printed,
   so two files with the same name looked the same. A generation log written outside the

@@ -18,7 +18,7 @@ from pathlib import Path
 from typing import Dict, Any, Optional, Tuple
 
 from core.utils import SCRIPT_VERSION, CONFIG_FILES
-from core.presets import NO_PRESET, PRESET_CHOICES
+from core.presets import NO_PRESET, PRESET_CHOICES, RECOMMENDED_PRESET
 
 
 # The folder that holds generate_foundation.py and core/: the PFT clone, or a copy of PFT
@@ -649,11 +649,12 @@ Config file format (.foundationrc):
         # heading --list-presets prints) and `--preset Standard` are accepted.
         type=str.lower,
         choices=PRESET_CHOICES,
-        help=("Governance preset (minimal/light/standard/strict/enterprise; standard is "
-              "recommended; any letter case). A preset is a starting point: --include-* "
-              f"flags and --all add to it. '{NO_PRESET}' applies no preset: only the core "
-              "files plus the --include-* flags or --all given are generated. On the "
-              f"command line, '{NO_PRESET}' also overrides a preset set in the config file.")
+        help=("Governance preset (minimal/light/standard/strict/enterprise; "
+              f"{RECOMMENDED_PRESET} is recommended; any letter case). A preset is a "
+              f"starting point: --include-* flags and --all add to it. '{NO_PRESET}' "
+              "applies no preset: only the core files plus the --include-* flags or --all "
+              f"given are generated. On the command line, '{NO_PRESET}' also overrides a "
+              "preset set in the config file.")
     )
 
     parser.add_argument(

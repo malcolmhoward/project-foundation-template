@@ -7,7 +7,9 @@ Accepted (implemented with two differences; see the notes below)
 **Implementation note (v3.7.0):** the generator does not apply `standard` when
 `--preset` is left out. With no preset, it writes the core files plus the `--include-*`
 flags given, so the "Use default preset" example and the `DEFAULT_PRESET` fallback under
-Implementation below describe the original design, not the code. `DEFAULT_PRESET` names
+Implementation below describe the original design, not the code. `RECOMMENDED_PRESET`
+(called `DEFAULT_PRESET` until #168, which keeps the old name as a deprecated alias that
+warns on each use, until #170 removes it) names
 the recommended preset. A preset also never turns off a feature requested with an
 `--include-*` flag, `--all`, or the config file; flags add to the preset's files.
 
@@ -73,7 +75,7 @@ core/
     ├── __init__.py      # Registry and helper functions
     ├── minimal.py       # 3 principles
     ├── light.py         # 6 principles
-    ├── standard.py      # 9 principles (default)
+    ├── standard.py      # 9 principles (recommended)
     ├── strict.py        # 12 principles
     └── enterprise.py    # All 30 principles
 ```
@@ -85,7 +87,7 @@ Each preset is a dictionary with:
 ```python
 STANDARD_PRESET = {
     "name": "standard",
-    "description": "Recommended default - adds GitHub templates and CI",
+    "description": "Recommended starting point - adds GitHub templates and CI",
     "principles": [
         "readme",
         "contributing",
@@ -115,14 +117,14 @@ STANDARD_PRESET = {
 |--------|------------|-----------------|
 | minimal | 3 | Personal projects, learning |
 | light | 6 | Small libraries, utilities |
-| standard | 9 | Active open source (default) |
+| standard | 9 | Active open source (recommended) |
 | strict | 12 | Enterprise, security-focused |
 | enterprise | 30 | Regulated industries, large orgs |
 
 ### API
 
 ```python
-from core.presets import get_preset, list_presets, DEFAULT_PRESET
+from core.presets import get_preset, list_presets, RECOMMENDED_PRESET
 
 # Get preset configuration
 config = get_preset("standard")
@@ -149,7 +151,7 @@ presets = list_presets()  # ["minimal", "light", "standard", "strict", "enterpri
 
 ### Neutral
 
-1. **Opinionated defaults**: "standard" as default may not suit everyone
+1. **Opinionated recommendation**: "standard" as the recommended preset may not suit everyone
 2. **Fixed progression**: The 5-tier system is somewhat arbitrary
 
 ## Alternatives Considered

@@ -176,7 +176,7 @@ enterprise (30) → Lists all 30 principles; generates the same files as strict
 
 ### Without a Preset, or With Extra Files
 
-No preset is applied unless you pass `--preset`. Without one, you get the core files (README, LICENSE, CONTRIBUTING, `.gitignore`, and FOUNDATION_NOTICE) plus whatever you ask for with `--include-*` flags or `--all`, so you can build your own selection. `--preset none` (or `"preset": "none"` in the config file) says that by name: it applies no preset. On the command line, it also overrides a `preset` set in the config file, which leaving out `--preset` does not:
+No preset is applied unless you pass `--preset`. Without one, you get the core files (README, LICENSE, CONTRIBUTING, `.gitignore`, and FOUNDATION_NOTICE) plus whatever you ask for with `--include-*` flags or `--all`, so you can build your own selection. The run says so before writing anything, and names `--preset standard` as the recommended starting point. `--preset none` (or `"preset": "none"` in the config file) says that by name: it applies no preset. On the command line, it also overrides a `preset` set in the config file, which leaving out `--preset` does not:
 
 ```bash
 # Core files plus a CI workflow and ADR templates, nothing else

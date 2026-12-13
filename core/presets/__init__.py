@@ -35,9 +35,26 @@ PRESETS = {
     "enterprise": ENTERPRISE_PRESET,
 }
 
-# Recommended preset. The generator does not apply it automatically: with no
-# --preset, only the core files and the --include-* flags given are generated.
-DEFAULT_PRESET = "standard"
+# The recommended starting point, named in --help and --list-presets. The generator does
+# not apply it automatically: with no --preset, only the core files and the --include-*
+# flags given are generated.
+RECOMMENDED_PRESET = "standard"
+
+# DEFAULT_PRESET was the old name of RECOMMENDED_PRESET. It suggested a fallback the
+# generator never applied (#168). It still works through v3.8.0, because core exported it,
+# but each use warns: a deprecated name that stays silent gives no sign it is going (#170).
+DEPRECATED_DEFAULT_PRESET_MESSAGE = (
+    "DEFAULT_PRESET is deprecated and will be removed after v3.8.0; use RECOMMENDED_PRESET. "
+    "The generator never applied it as a default: with no --preset, no preset is applied.")
+
+
+def __getattr__(name):
+    """Serve the deprecated DEFAULT_PRESET with a DeprecationWarning (PEP 562)."""
+    if name == "DEFAULT_PRESET":
+        import warnings
+        warnings.warn(DEPRECATED_DEFAULT_PRESET_MESSAGE, DeprecationWarning, stacklevel=2)
+        return RECOMMENDED_PRESET
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
 
 # The --preset choice that applies no preset. Given on the command line, it also
 # overrides a "preset" set in the config file; leaving --preset out does not.
@@ -90,7 +107,7 @@ def get_preset_description(name: str) -> str:
 
 __all__ = [
     "PRESETS",
-    "DEFAULT_PRESET",
+    "RECOMMENDED_PRESET",
     "NO_PRESET",
     "PRESET_CHOICES",
     "MINIMAL_PRESET",
