@@ -75,7 +75,7 @@ Templates are starting points, not finished products. Every generated file requi
 
 ## Quick Start
 
-PFT is tested only on Python 3.11 (the version CI runs, on Linux and macOS) and uses only the standard library. Clone the repository and run the commands from its root. `--output-dir` sets where files are written; it defaults to the current directory, which here is PFT itself, so always give it:
+PFT is tested only on Python 3.11 (the version CI runs, on Linux and macOS) and uses only the standard library. Clone the repository and run the commands from its root. `--output-dir` sets where files are written; it defaults to the current directory, which here is PFT itself, so always give it. A run whose output directory is PFT's own folder stops with exit code 2 before writing anything:
 
 ```bash
 git clone https://github.com/malcolmhoward/project-foundation-template.git

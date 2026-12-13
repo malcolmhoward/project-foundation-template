@@ -3,6 +3,8 @@
 
 """Unit tests for the foundation.generator module."""
 
+import contextlib
+import io
 import tempfile
 import unittest
 from argparse import Namespace
@@ -461,6 +463,47 @@ class TestImportFromPackage(unittest.TestCase):
         """Should be in core.__all__."""
         import core
         self.assertIn("EthicalFoundationGenerator", core.__all__)
+
+
+class TestRunRefusesGeneratorFolder(unittest.TestCase):
+    """run() refuses the generator's own folder for code that uses the class directly (#164).
+
+    GENERATOR_FOLDER is pointed at a temporary folder, so a broken check can't write into
+    this repository.
+    """
+
+    def test_run_stops_before_any_safeguard_or_write(self):
+        with tempfile.TemporaryDirectory() as tmpdir:
+            folder = Path(tmpdir)
+            args = create_mock_args(output_dir=str(folder), accept_terms=True,
+                                    force_overwrite=True)
+            generator = EthicalFoundationGenerator(args)
+            stderr = io.StringIO()
+            with patch("core.config.GENERATOR_FOLDER", folder), \
+                    patch.object(generator, "show_ethical_agreement") as agreement, \
+                    patch.object(generator, "generate_foundation") as generate, \
+                    patch.object(generator, "log_usage_locally") as usage_log, \
+                    contextlib.redirect_stderr(stderr):
+                result = generator.run()
+            self.assertFalse(result)
+            agreement.assert_not_called()
+            generate.assert_not_called()
+            usage_log.assert_not_called()
+            self.assertEqual(list(folder.iterdir()), [], "files were written")
+            self.assertIn("folder that holds the generator", stderr.getvalue())
+
+    def test_run_proceeds_for_another_folder(self):
+        with tempfile.TemporaryDirectory() as tmpdir:
+            generator_folder, output = Path(tmpdir) / "pft", Path(tmpdir) / "project"
+            generator_folder.mkdir()
+            args = create_mock_args(output_dir=str(output), accept_terms=True)
+            generator = EthicalFoundationGenerator(args)
+            # The advisory is patched so the test doesn't depend on today's date.
+            with patch("core.config.GENERATOR_FOLDER", generator_folder), \
+                    patch.object(generator, "check_version_advisory", return_value=True), \
+                    patch.object(generator, "log_usage_locally"):
+                self.assertTrue(generator.run())
+            self.assertTrue((output / "README.md").is_file())
 
 
 if __name__ == "__main__":

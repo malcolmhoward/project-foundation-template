@@ -18,11 +18,13 @@ from core.config import (
     CONFIG_KEY_MAPPING,
     DEFAULT_VALUES,
     ConfigFileError,
+    GENERATOR_FOLDER,
     _read_config_file,
     apply_preset_to_args,
     build_parser,
     find_config_file,
     include_option_help,
+    is_generator_folder,
     load_config,
     load_config_file,
     merge_config_with_args,
@@ -627,6 +629,58 @@ class TestHelpExamples(unittest.TestCase):
                     continue
                 with self.subTest(file=name, command=command):
                     self.assertIn("--output-dir ../MyProject", command)
+
+
+class TestIsGeneratorFolder(unittest.TestCase):
+    """Only the folder that holds the generator counts as its own folder (#164)."""
+
+    def test_generator_folder_matches(self):
+        self.assertTrue((GENERATOR_FOLDER / "generate_foundation.py").is_file())
+        self.assertTrue(is_generator_folder(GENERATOR_FOLDER))
+        self.assertTrue(is_generator_folder(str(GENERATOR_FOLDER)))
+
+    def test_other_spellings_of_the_same_folder_match(self):
+        for spelling in (GENERATOR_FOLDER / "core" / "..", str(GENERATOR_FOLDER) + os.sep):
+            with self.subTest(spelling=str(spelling)):
+                self.assertTrue(is_generator_folder(spelling))
+
+    def test_a_relative_path_matches_from_inside_the_folder(self):
+        cwd = os.getcwd()
+        try:
+            os.chdir(GENERATOR_FOLDER)
+            self.assertTrue(is_generator_folder("."))
+        finally:
+            os.chdir(cwd)
+
+    def test_a_different_letter_case_matches_where_the_file_system_ignores_case(self):
+        other_case = GENERATOR_FOLDER.parent / GENERATOR_FOLDER.name.swapcase()
+        if other_case.name == GENERATOR_FOLDER.name or not other_case.exists():
+            self.skipTest("this file system distinguishes letter case")
+        self.assertTrue(is_generator_folder(other_case))
+
+    def test_a_symbolic_link_to_the_folder_matches(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            link = Path(tmp) / "link-to-pft"
+            try:
+                link.symlink_to(GENERATOR_FOLDER, target_is_directory=True)
+            except (OSError, NotImplementedError):
+                self.skipTest("creating symbolic links isn't permitted here")
+            self.assertTrue(is_generator_folder(link))
+
+    def test_subfolder_and_parent_do_not_match(self):
+        """The dogfooding procedure writes into a subfolder; a project may keep PFT in tools/pft/."""
+        self.assertFalse(is_generator_folder(GENERATOR_FOLDER / "core"))
+        self.assertFalse(is_generator_folder(GENERATOR_FOLDER.parent))
+
+    def test_other_and_missing_folders_do_not_match(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            self.assertFalse(is_generator_folder(tmp))
+            self.assertFalse(is_generator_folder(Path(tmp) / "not-created-yet"))
+
+    def test_unusable_values_do_not_match(self):
+        for value in (5, None, "bad\0path"):
+            with self.subTest(value=repr(value)):
+                self.assertFalse(is_generator_folder(value))
 
 
 class TestCommandLineOnlySettings(unittest.TestCase):

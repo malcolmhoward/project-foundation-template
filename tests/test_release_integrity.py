@@ -568,6 +568,95 @@ class TestConfigFileFailures:
         assert run("generate_foundation.py", "--list-presets", home=home, cwd=cwd).returncode == 0
 
 
+# ---------------------------------------------------------------- the generator's own folder (#164)
+
+class TestGeneratorFolderRefused:
+    """A run whose output directory is the generator's own folder stops before writing.
+
+    WHY: --output-dir defaults to the current directory, and the README leaves a new user
+         in the clone. The overwrite check asks whether files may be replaced, not whether
+         this is the right place, and --force-overwrite skips it.
+    HOW: Each test runs a copy of the generator in a temporary folder, so a broken check
+         can never write into this repository.
+    """
+
+    @staticmethod
+    def _copy(tmp_path):
+        import shutil
+        copy = tmp_path / "pft-copy"
+        shutil.copytree(ROOT / "core", copy / "core",
+                        ignore=shutil.ignore_patterns("__pycache__"))
+        shutil.copy2(ROOT / "generate_foundation.py", copy)
+        return copy
+
+    @staticmethod
+    def _run_copy(copy, *args, home, cwd=None):
+        env = dict(os.environ, PYTHONIOENCODING="utf-8", HOME=str(home), USERPROFILE=str(home))
+        return subprocess.run(
+            [sys.executable, str(copy / "generate_foundation.py"), "--project-name", "Demo",
+             "--author-name", "Example Author", "--non-interactive", "--accept-terms", *args],
+            capture_output=True, text=True, encoding="utf-8", errors="replace", env=env,
+            cwd=cwd)
+
+    @staticmethod
+    def _files(folder):
+        return sorted(p.relative_to(folder).as_posix() for p in folder.rglob("*")
+                      if "__pycache__" not in p.parts)
+
+    def _assert_refused(self, r, copy, before, home):
+        assert r.returncode == 2, r.stdout + r.stderr
+        assert r.stderr.startswith("Error: the output directory is the folder that holds "
+                                   "the generator"), r.stderr
+        assert "--output-dir ../MyProject" in r.stderr
+        assert "Traceback" not in r.stdout + r.stderr
+        assert "generating ethical project governance" not in r.stdout, "the banner was shown"
+        assert self._files(copy) == before, "files were written into the generator's folder"
+        assert not any(home.iterdir()), "the usage log was written before the refusal"
+
+    @pytest.mark.parametrize("extra", [(), ("--force-overwrite",)])
+    def test_output_dir_naming_the_generator_folder(self, tmp_path, home, extra):
+        copy = self._copy(tmp_path)
+        before = self._files(copy)
+        r = self._run_copy(copy, "--output-dir", str(copy), *extra, home=home)
+        self._assert_refused(r, copy, before, home)
+
+    def test_another_spelling_of_the_generator_folder(self, tmp_path, home):
+        copy = self._copy(tmp_path)
+        before = self._files(copy)
+        r = self._run_copy(copy, "--output-dir", str(copy / "core" / ".."), home=home)
+        self._assert_refused(r, copy, before, home)
+
+    def test_default_output_dir_inside_the_generator_folder(self, tmp_path, home):
+        """No --output-dir, run from the clone: the case the README's Quick Start sets up."""
+        copy = self._copy(tmp_path)
+        before = self._files(copy)
+        r = self._run_copy(copy, home=home, cwd=copy)
+        self._assert_refused(r, copy, before, home)
+
+    def test_output_dir_from_a_config_file(self, tmp_path, home):
+        copy = self._copy(tmp_path)
+        config = tmp_path / "foundationrc.json"
+        config.write_text(json.dumps({"output_dir": str(copy)}), encoding="utf-8")
+        before = self._files(copy)
+        r = self._run_copy(copy, "--config", str(config), home=home)
+        self._assert_refused(r, copy, before, home)
+
+    def test_subfolder_of_the_generator_folder_is_allowed(self, tmp_path, home):
+        """The dogfooding procedure generates into ./pft-dogfood-output inside the clone."""
+        copy = self._copy(tmp_path)
+        r = self._run_copy(copy, "--output-dir", "pft-dogfood-output", home=home, cwd=copy)
+        assert r.returncode == 0, r.stdout + r.stderr
+        assert (copy / "pft-dogfood-output" / "README.md").is_file()
+
+    def test_project_root_above_a_kept_copy_is_allowed(self, tmp_path, home):
+        """A project that keeps PFT in tools/pft/ generates into its own root."""
+        project = tmp_path / "project"
+        copy = self._copy(project / "tools")
+        r = self._run_copy(copy, "--output-dir", str(project), home=home)
+        assert r.returncode == 0, r.stdout + r.stderr
+        assert (project / "README.md").is_file()
+
+
 # ---------------------------------------------------------------- command-line-only safeguards (#93, #113)
 
 class TestCommandLineOnlySafeguards:
