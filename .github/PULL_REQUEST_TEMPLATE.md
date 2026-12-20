@@ -123,4 +123,4 @@
 
 ---
 *This project prioritizes education over automation. PRs should help users understand better, not just do more.*
-*See [Ethical Review Process](docs/ethical-review/README.md) for guidance on completing the ethical review.*
+*See [Ethical Review Process](https://github.com/malcolmhoward/project-foundation-template/blob/main/docs/ethical-review/README.md) for guidance on completing the ethical review.*
