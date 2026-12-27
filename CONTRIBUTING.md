@@ -375,7 +375,22 @@ These checks are mostly the maintainer's; contributors do step 4. Before the nex
 
 An AI assistant doing these steps shows each public edit, to issues or PR descriptions, to the maintainer before posting it.
 
-After the last PR of a release: confirm the default branch is `main`, check the documentation against the code, date the CHANGELOG entry, tag the release, close the tracking issue, and update the pins in any repository that includes this one as a submodule.
+After the last PR of a release, the release PR changes the version, moves the advisory expiration date, and dates the CHANGELOG entry, once the [documentation check](#before-a-release) is done. After it merges: confirm the default branch is `main`, tag the release, close the tracking issue, and update the pins in any repository that includes this one as a submodule.
+
+### Before a Release
+
+**WHAT**: Before a version is tagged, the main documents are read against the code and for clarity, and every finding is fixed or tracked.
+
+**WHY**: Each PR updates the documents it touches, but drift that no single PR causes still builds up between releases: a heading renamed in one PR, a default changed in another, a plan that has since been done or dropped. A test can check that a link resolves or a version number matches, but it can't tell whether a sentence is still true or clear.
+
+**HOW**:
+- At least two independent reviewers each read README.md, CONTRIBUTING.md, GLOSSARY.md, ROADMAP.md, and CLAUDE.md against the code. A reviewer is a person, or an AI model working from a fresh context, as [Independent Review](#independent-review) defines it; two AI reviewers count as two only if they are different models. They work separately, so one report doesn't shape another.
+- Each reviewer reports, with file and line, statements that don't match the code and passages that could be clearer or shorter. Reviewers report only; they don't edit.
+- Each finding is fixed before the tag or tracked in an issue that names it.
+- The maintainer posts each report as a comment on the release's tracking issue (an AI assistant shows its report to the maintainer first), and the release PR links those comments, so a reader of the release PR can see that the check ran.
+- The release PR changes `SCRIPT_VERSION` and `EXPIRATION_DATE` in `core/utils.py`, dates the CHANGELOG entry, and updates the version in README.md (the footer and the top row of Version History), CLAUDE.md (Version Information), and SECURITY.md (Supported Versions), all in one PR.
+- `tests/test_docs_consistency.py` covers the mechanical part on every PR. It checks that links between the repository's own Markdown files resolve, that the issue and PR templates link with full addresses, and that the version in the places above matches `core/utils.py`. Where a document other than CHANGELOG.md quotes `SCRIPT_VERSION = "..."` or `date(Y, M, D)` for the current version, or without naming a version, it also checks that value. It doesn't check links to other sites, or dates written in other forms; the reviewers' read covers those.
+- A prose linter may be added to these checks, but only after its documentation has been read and its license checked.
 
 ## Types of Contributions
 
