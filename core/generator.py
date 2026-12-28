@@ -63,6 +63,7 @@ from core.templates import (
     generate_glossary_content,
     generate_maintainers_content,
     generate_scaffold_manifest_content,
+    generate_principles_content,
 )
 
 
@@ -331,6 +332,70 @@ Generating template in 3 seconds...
             # Non-interactive: condensed output
             print(f"  📖 {info['name']}: {info['why']}")
 
+    def educate_before_principles_file(self, principles: list):
+        """Show the education-only principles together, before docs/PRINCIPLES.md is written.
+
+        WHAT: The grouped form of educate_before_generating (ADR 0012, Decision 2).
+              Interactive: each principle's WHY, WHAT and RISK, then one 3-second pause and
+              one question. Non-interactive: one line per principle with its WHY. Quiet:
+              nothing. The planning pass shows nothing and doesn't pause.
+        WHY:  These principles share one file, so one pause and one question cover it; a
+              pause and a question for each would add about a minute and sixteen prompts
+              to an enterprise run. The longer education text is not shown here: it is
+              what `--show-principle ID` prints.
+        """
+        if self._planning:
+            return  # Don't show education, or record it, while planning
+
+        new = [p for p in principles if p not in self.education_shown]
+        # Recorded in every mode, quiet included, as educate_before_generating does: the
+        # scaffold manifest lists the principles from this set.
+        self.education_shown.update(new)
+        if not new or self.is_quiet:
+            return
+
+        if self.is_interactive:
+            print(f"""
+{'='*70}
+📖 PRINCIPLES THAT PRODUCE NO FILE ({len(new)})
+{'='*70}
+
+Your preset lists these principles. None of them produces a file,
+so each gets a short section in docs/PRINCIPLES.md, where you say how your
+project applies it, or why it doesn't.
+""")
+            for principle in new:
+                info = LITE_PRINCIPLES[principle]
+                print(f"""{'-'*70}
+📖 PRINCIPLE: {info['name']} ({principle})
+
+❓ WHY IT MATTERS:
+{info['why']}
+
+📋 WHAT IT DOES:
+{info['what']}
+
+⚠️  RISK WITHOUT IT:
+{info['risk']}
+""")
+            print(f"""{'-'*70}
+For the longer explanation of one of them, run:
+  python generate_foundation.py --show-principle <id>
+
+Generating template in 3 seconds...
+""")
+            time.sleep(3)
+
+            # One question for the file, as each other template gets
+            response = input("Quick check: Will you customize this template? (yes/no): ")
+            if response.lower() != "yes":
+                print("⚠️  Remember: Templates must be customized!\n")
+        else:
+            # Non-interactive: one condensed line each, as for the other principles
+            for principle in new:
+                info = LITE_PRINCIPLES[principle]
+                print(f"  📖 {info['name']}: {info['why']}")
+
     def generate_foundation(self):
         """Generate the core foundation files with education."""
         output_dir = Path(self.args.output_dir)
@@ -408,6 +473,14 @@ Generating template in 3 seconds...
             if getattr(self.args, 'include_maintainers', False) or include_all:
                 self.educate_before_generating("maintainers")
                 self.generate_maintainers(output_dir)
+
+            # docs/PRINCIPLES.md: the preset's principles that produce no file
+            # (ADR 0012). apply_preset_to_args sets the list, so a run without a preset,
+            # --all included, writes no such file.
+            education_only = getattr(self.args, 'education_only_principles', None) or []
+            if education_only:
+                self.educate_before_principles_file(education_only)
+                self.generate_principles_file(output_dir, education_only)
 
             # .gitignore
             self.generate_gitignore(output_dir)
@@ -542,6 +615,14 @@ Generating template in 3 seconds...
         )
         self.write_file(output_dir / "MAINTAINERS.md", content)
 
+    def generate_principles_file(self, output_dir: Path, principles: list):
+        """Generate docs/PRINCIPLES.md: a short section per education-only principle."""
+        docs_dir = output_dir / "docs"
+        docs_dir.mkdir(parents=True, exist_ok=True)
+
+        content = generate_principles_content(self.args.project_name, principles)
+        self.write_file(docs_dir / "PRINCIPLES.md", content)
+
     def generate_scaffold_manifest(self, output_dir: Path):
         """Generate SCAFFOLD_MANIFEST.md documenting what was scaffolded."""
         # Collect configuration info
@@ -553,8 +634,10 @@ Generating template in 3 seconds...
             "preset": preset,
         }
 
-        # Get principles and guides used (simplified for now)
-        principles_used = list(self.education_shown)
+        # The principles shown in this run: those whose file was generated, and those
+        # written to docs/PRINCIPLES.md. Sorted, so the manifest lists them in the same
+        # order on every run (a set has no fixed order).
+        principles_used = sorted(self.education_shown)
         guides_used = []  # Will be populated when guide system is connected
 
         # Options that reproduce this run: the preset, plus the --include-* flags given

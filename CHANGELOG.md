@@ -20,13 +20,47 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `--preset` and the `"preset"` key in the config file accept any letter case, so
   `--preset NONE` and `"preset": "Standard"` work. Spaces around the config file's value are
   stripped; spaces around the `--preset` value on the command line are not (#137).
+- `docs/PRINCIPLES.md`: a preset that lists principles that produce no file now
+  writes this file, with one section for each: the principle's WHY, WHAT and RISK, and the
+  prompt `[REPLACE: how this project applies it, or why it doesn't]`. It starts with a
+  `TEMPLATE NOTICE:` line, and `validate_customization.py` reports it until the notice is
+  deleted and every prompt is answered. Each section is headed with the principle's name
+  and ID, and the heading stays the same across versions, so links to it stay valid. Before
+  writing the file, the generator shows the principles together: in interactive mode each
+  one's WHY, WHAT and RISK, then one pause and one question; in non-interactive mode one
+  line each; with `--quiet` nothing. Today only enterprise lists such principles (16 of
+  them). A run without a preset has no principle list and writes no `docs/PRINCIPLES.md`,
+  with `--all` too (#116, [ADR 0012](docs/adr/0012-guide-and-principle-delivery.md)).
+- `--show-principle ID` prints one principle's full education text, and how the principle
+  reaches a project, and exits. An unknown ID is an error (exit code 2) that points to
+  `--list-principles`. `--help` and the `--list-principles` footer name the command (#116).
 
 ### Changed
+- A preset's principle list now decides what it generates; before, presets carried a
+  separate, hand-written `features` dictionary, and only that was read, so strict and
+  enterprise wrote the same files. Files each preset now writes that it didn't before
+  (no file is renamed or removed, and a run without a preset is unchanged):
+  - **minimal, light, standard, strict:** none.
+  - **enterprise:** `GLOSSARY.md`, `MAINTAINERS.md` and `docs/PRINCIPLES.md`.
+
+  A project that re-runs `--preset enterprise` gets the three files. If any file the run
+  would write already exists, an interactive run asks before overwriting, and a
+  non-interactive run stops unless `--force-overwrite` is given, as before. Interactive
+  enterprise runs show the education for glossary and maintainers, and one grouped block
+  for `docs/PRINCIPLES.md` (#116, ADR 0012).
+- One map in `core.principles`, `PRINCIPLE_ARGS`, says which generator arguments each
+  principle turns on, and `EDUCATION_ONLY_PRINCIPLES` lists the principles with no file;
+  every principle is in exactly one of them. The map replaces `PRESET_FEATURE_ARGS` in
+  `core.config`, which is deprecated (see Deprecated, below). Each preset's `features` dictionary is computed from its
+  principle list when `core.presets` is imported; it keeps its keys and gains `glossary` and
+  `maintainers`, so `get_preset()` and the preset constants keep their shape (#116).
+- The scaffold manifest's list of principles includes those written to
+  `docs/PRINCIPLES.md` (#116).
 - `core.presets` and `core` export the recommended preset's name as `RECOMMENDED_PRESET`.
   The generator never applied `DEFAULT_PRESET` as a default, so the old name described a
-  fallback that doesn't exist. `DEFAULT_PRESET` still works through v3.8.0, but each use
+  fallback that doesn't exist. `DEFAULT_PRESET` still works until v4.0.0, but each use
   issues a `DeprecationWarning`, and it is no longer in `__all__`, so `from core import *`
-  no longer brings it in. It will be removed after v3.8.0 (#170). The `--preset` help and
+  no longer brings it in. It will be removed in v4.0.0 (#170). The `--preset` help and
   `--list-presets` read the name from `RECOMMENDED_PRESET` (#168).
 - A run without `--preset` now says "No preset applied" before writing anything, as
   `--preset none` already did, and, once the run's checks pass, names `--preset standard` as
@@ -69,6 +103,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   own Markdown files resolve, that the issue and PR templates link with full addresses, and
   that the current version stated in CHANGELOG.md, README.md, CLAUDE.md, and SECURITY.md
   matches `core/utils.py` (#153).
+
+### Deprecated
+- `core.config.PRESET_FEATURE_ARGS`: use the principle map in `core.principles`
+  (`PRINCIPLE_ARGS`). The name still works and holds the same feature-to-argument pairs,
+  but each use issues a `DeprecationWarning`. It will be removed in v4.0.0 (#116).
+- `DEFAULT_PRESET` (see Changed, above) will be removed in v4.0.0: a removal is a breaking
+  change, so it waits for a major release.
+- Deprecated names, their replacements and their removal versions are recorded in one
+  register, `core/deprecations.py`, which the warnings read. A deprecation may come in a
+  minor release and a removal only in a major one (SEMANTIC_VERSIONING.md). A removal that
+  can't wait brings the next major release forward; when keeping something risks harm, that
+  release can skip the deprecation step, and the CHANGELOG records the reason under Security
+  or Removed.
 
 ### Fixed
 - `--list-presets` described `standard` as the "Recommended default", although leaving

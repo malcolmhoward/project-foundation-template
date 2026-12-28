@@ -8,7 +8,7 @@ Modules:
     governance: Code of Conduct, SECURITY, CHANGELOG
     github: Issue templates, PR template, workflows
     advanced: ADR, CI, secrets detection, enhanced security
-    onboarding: GLOSSARY, MAINTAINERS, SCAFFOLD_MANIFEST
+    onboarding: GLOSSARY, MAINTAINERS, SCAFFOLD_MANIFEST, docs/PRINCIPLES.md
 """
 
 from core.templates.core import (
@@ -47,6 +47,7 @@ from core.templates.onboarding import (
     generate_glossary_content,
     generate_maintainers_content,
     generate_scaffold_manifest_content,
+    generate_principles_content,
 )
 
 __all__ = [
@@ -78,4 +79,5 @@ __all__ = [
     "generate_glossary_content",
     "generate_maintainers_content",
     "generate_scaffold_manifest_content",
+    "generate_principles_content",
 ]

@@ -600,7 +600,7 @@ class TestHelpExamples(unittest.TestCase):
         generating = [e for e in examples
                       if not any(flag in e.split() for flag in
                                  ("--list-presets", "--list-principles", "--list-guides",
-                                  "--config"))]
+                                  "--show-principle", "--config"))]
         # The count guards against a filter that matches nothing; update it when an
         # example is added or removed.
         self.assertEqual(len(generating), 4, generating)
@@ -616,7 +616,7 @@ class TestHelpExamples(unittest.TestCase):
         """Commands printed by the scripts (usage hints, error messages, docstrings)."""
         root = Path(__file__).resolve().parent.parent
         not_generating = ("--list-presets", "--list-principles", "--list-guides",
-                          "--config", "--help", "--version")
+                          "--show-principle", "--config", "--help", "--version")
         for name in ("generate_foundation.py", "setup_foundation_lite.py"):
             text = (root / name).read_text(encoding="utf-8")
             for line in text.splitlines():

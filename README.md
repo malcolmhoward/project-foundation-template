@@ -31,7 +31,7 @@ In interactive mode (without `--quiet`), before a run writes a principle's files
 - **WHAT**: What does it do?
 - **RISK**: What happens without it?
 
-HOW to apply a principle is the job of the implementation guides, which are reference content for now (see the note under Governance Presets).
+A preset's principles that produce no file are explained together, before the run writes `docs/PRINCIPLES.md`. HOW to apply a principle is the job of the implementation guides, which are reference content for now (see the note under Governance Presets).
 
 #### Principle Zero: "Do No Harm, Allow No Harm"
 
@@ -45,8 +45,8 @@ Governance templates carry responsibility, so PFT:
 
 - **Teaches before it generates**: interactive mode explains WHY each principle it writes files for matters, WHAT it does, and the RISK of not having it
 - **Requires acknowledgment**: you confirm that templates are starting points, not finished products
-- **Marks templates as templates**: the generated README, CONTRIBUTING, LICENSE, Code of Conduct, security policy, and MAINTAINERS files carry a notice to customize them before use, and `FOUNDATION_NOTICE.md` repeats it for the run and records the generation date and PFT version
-- **Logs usage locally**: each generation run appends one JSON line (time, version, project name, success, file count, duration, terms accepted, and whether the run was past the advisory date) to a dated file under `~/.project_foundation_logs/` on your machine. A run that fails while writing files is logged with `success` false; a run that crashes before writing, or is interrupted, is not logged. Runs that stop before generation (declined advisory or agreement, cancelled overwrite, missing arguments) and the `--list-*` commands write none. Nothing is sent anywhere
+- **Marks templates as templates**: the generated README, CONTRIBUTING, LICENSE, Code of Conduct, security policy, MAINTAINERS, and `docs/PRINCIPLES.md` files carry a notice to customize them before use, and `FOUNDATION_NOTICE.md` repeats it for the run and records the generation date and PFT version
+- **Logs usage locally**: each generation run appends one JSON line (time, version, project name, success, file count, duration, terms accepted, and whether the run was past the advisory date) to a dated file under `~/.project_foundation_logs/` on your machine. A run that fails while writing files is logged with `success` false; a run that crashes before writing, or is interrupted, is not logged. Runs that stop before generation (declined advisory or agreement, cancelled overwrite, missing arguments) and the `--list-*` and `--show-principle` commands write none. Nothing is sent anywhere
 - **Expires gracefully**: an advisory date prompts you to check for updates instead of running outdated governance (it warns; in interactive mode you continue by acknowledging it)
 - **Reviews its own changes**: every change to PFT requires a documented ethical review (see `ETHICS.md`)
 
@@ -138,8 +138,9 @@ done
 
 ```bash
 python generate_foundation.py --list-presets      # Show all governance presets
-python generate_foundation.py --list-principles   # Show all 30 principles
-python generate_foundation.py --list-guides       # Show all 25 implementation guides
+python generate_foundation.py --list-principles   # Show all 30 principles, with their IDs
+python generate_foundation.py --show-principle roadmap  # Show one principle's full explanation
+python generate_foundation.py --list-guides       # Show all 25 implementation guides (reference content)
 ```
 
 ---
@@ -169,10 +170,15 @@ standard (9)    → Issue Templates + PR Template + CI Workflow
     ↓ adds
 strict (12)     → Enhanced Security + Secrets Detection + ADR
     ↓ adds
-enterprise (30) → Lists all 30 principles; generates the same files as strict
+enterprise (30) → Glossary + Maintainers + docs/PRINCIPLES.md (a section for each of the 16 principles that produce no file)
 ```
 
-> **Note (v3.7.0)**: A preset's count is the number of principles it lists. Presets choose which files are generated, and only some principles have files of their own: strict and enterprise generate the same files, and `glossary` and `maintainers` need `--include-glossary` and `--include-maintainers`. The other principles and the 25 implementation guides are reference content, available through `--list-principles`, `--list-guides` and the Python API but not yet written into generated projects. Connecting them is planned for v3.8.0 ([#116](https://github.com/malcolmhoward/project-foundation-template/issues/116)).
+> **Note**: A preset's count is the number of principles it lists, and that list decides what the preset generates ([ADR 0012](docs/adr/0012-guide-and-principle-delivery.md)).
+> - **WHAT**: 14 principles produce a file, and a preset that lists one writes it. One file is shared: `security` and `enhanced-security` both write `SECURITY.md`, and when both are on (strict, enterprise, and `--all`), the enhanced policy replaces the basic one. The other 16 produce no file; a preset that lists any of them (today only enterprise) writes `docs/PRINCIPLES.md`, with one short section for each: its WHY, WHAT and RISK, and a prompt asking how your project applies it, or why it doesn't.
+> - **WHY**: a principle that a preset lists should reach the project, and a short file with a prompt for each is something a project can answer. The longer explanation stays in PFT, so the prompts aren't buried.
+> - **HOW**: `--show-principle <id>` prints a principle's full explanation, and `validate_customization.py` reports `docs/PRINCIPLES.md` until every prompt is answered. A run without a preset has no principle list, so it writes no `docs/PRINCIPLES.md`, even with `--all`.
+>
+> The 25 implementation guides are still reference content, available through `--list-guides` and the Python API but not yet written into generated projects; that is a later step of the same ADR ([#116](https://github.com/malcolmhoward/project-foundation-template/issues/116)).
 
 ### Without a Preset, or With Extra Files
 

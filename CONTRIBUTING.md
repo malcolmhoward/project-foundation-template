@@ -474,17 +474,28 @@ In `core/principles/__init__.py`:
   category also needs a branch in `get_principles_by_category()`;
 - add the ID and the version that introduces it to `PRINCIPLE_VERSIONS`.
 
-### 4. Add to Presets
+### 4. Say How It Reaches Projects
 
-Add the ID to the `principles` list of each preset in `core/presets/` that should include it.
+Every principle must be in exactly one of two places in `core/principles/__init__.py` ([ADR 0012](docs/adr/0012-guide-and-principle-delivery.md)); a test fails if it is in neither or in both:
 
-A principle module provides education and appears in `--list-principles`; it does not generate a file on its own. To generate one, add a template in `core/templates/`, a step in `core/generator.py` and an `--include-*` option. Connecting principles and guides to generated output more generally is planned for v3.8.0 ([#116](https://github.com/malcolmhoward/project-foundation-template/issues/116)).
+- **`EDUCATION_ONLY_PRINCIPLES`**, if it produces no file (education-only). A preset that lists it gives it a section in the generated `docs/PRINCIPLES.md`: its WHY, WHAT and RISK, and a prompt for the project to answer. `--show-principle <id>` prints its full education text. The section's heading is the principle's name and ID, and projects link to it, so don't rename a principle once it is released; add the heading to `PINNED_HEADINGS` in `tests/test_principle_delivery.py`.
+- **`PRINCIPLE_ARGS`**, if it generates a file: map its ID to the generator arguments that write the file. That also needs a template in `core/templates/`, a step in `core/generator.py` and an `--include-*` option.
 
-### 5. Add Tests
+**WHY**: presets used to carry a hand-written list of files next to their principle list, and the two drifted apart, so a preset could list a principle that never reached the project. Now the principle list is the only list.
+
+### 5. Add to Presets
+
+Add the ID to the `principles` list of each preset in `core/presets/` that should include it. Don't add a `features` dictionary: it is computed from the principle list.
+
+Adding a principle to a preset changes what the preset writes: a new file, or a new section in `docs/PRINCIPLES.md` (and the file itself, for a preset that had none). List the change for each preset in the CHANGELOG, as [SEMANTIC_VERSIONING.md](SEMANTIC_VERSIONING.md) asks.
+
+Guides are not connected to generated output yet; that is a later step of ADR 0012 ([#116](https://github.com/malcolmhoward/project-foundation-template/issues/116)).
+
+### 6. Add Tests
 
 Add tests to `tests/test_foundation_principles.py`, for example that the principle is registered, belongs to a category, and has WHAT, WHY and RISK text. Existing tests check the total number of principles and each preset's list, so update those counts too.
 
-### 6. Update Documentation
+### 7. Update Documentation
 
 - Add the principle to the README's principles tables and counts
 - Add an entry to CHANGELOG.md

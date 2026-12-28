@@ -29,25 +29,8 @@ STANDARD_PRESET = {
         "pr-template",
         "ci-workflow",
     ],
-    "features": {
-        # Core files
-        "readme": True,
-        "contributing": True,
-        "license": True,
-        "gitignore": True,
-        # Governance files
-        "code_of_conduct": True,
-        "security": True,
-        "changelog": True,
-        # GitHub templates
-        "issue_templates": True,
-        "pr_template": True,
-        # Advanced features
-        "enhanced_security": False,
-        "secrets_detection": False,
-        "adr": False,
-        "ci_workflow": True,
-    },
+    # "features" is not written here: core/presets computes it from the principle
+    # list above when the package is imported (ADR 0012).
     "recommended_for": [
         "Active open source projects",
         "Projects with regular contributions",
