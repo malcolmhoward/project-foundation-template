@@ -35,6 +35,7 @@ Each ADR follows this structure:
 | [0009](0009-internationalization-architecture.md) | Internationalization Architecture (v3.6.0) | Accepted | 2026-01-19 |
 | [0010](0010-tiered-ethical-review-framework.md) | Tiered Ethical Review Framework (v3.7.0) | Accepted | 2026-01-25 |
 | [0011](0011-pft-self-governance.md) | PFT Self-Governance (Dogfooding) | Accepted | 2026-01-30 |
+| [0012](0012-guide-and-principle-delivery.md) | How Guides and Principles Reach Generated Projects | Proposed | 2026-12-28 |
 
 ## Creating New ADRs
 
