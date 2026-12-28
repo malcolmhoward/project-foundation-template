@@ -11,7 +11,7 @@
 PFT has 30 principles and 25 implementation guides, but a generated project receives only part of them ([#116](https://github.com/malcolmhoward/project-foundation-template/issues/116)). Figures below are from `main` at `b2e87bb`.
 
 - **Presets ignore their principle lists.** `apply_preset_to_args` in `core/config.py` turns on a preset's `features` and never reads its `principles`. Strict lists 12 principles and enterprise lists 30, but their `features` are the same, so they write the same 18 files, identical apart from the timestamp in `FOUNDATION_NOTICE.md`.
-- **Most principles have no output.** 14 principles have a file of their own: readme, contributing, license, code-of-conduct, security, enhanced-security, secrets-detection, changelog, issue-templates, pr-template, ci-workflow, adr, glossary, and maintainers. The generator shows a principle's education only before writing its file, so the other 16 are never shown, even in interactive mode, and never reach a project.
+- **Most principles have no output.** 14 principles produce a file: readme, contributing, license, code-of-conduct, security, enhanced-security, secrets-detection, changelog, issue-templates, pr-template, ci-workflow, adr, glossary, and maintainers. The generator shows a principle's education only before writing its file, so the other 16 are never shown, even in interactive mode, and never reach a project.
 - **The map from principles to files isn't one-to-one.** issue-templates and pr-template share one argument (`include_github_templates`); enhanced-security writes a SECURITY.md that replaces security's; secrets-detection writes `.pre-commit-config.yaml`, while the pre-commit-hooks principle has no file; `.gitignore` is always written and has no principle. `PRESET_FEATURE_ARGS` in `core/config.py` maps features to arguments, but not glossary or maintainers.
 - **No guide reaches a project.** The 25 guides in `core/guides/` hold about 7,300 lines of Markdown. Each declares the principles it relates to (`RELATED_PRINCIPLES`), but nothing in the generator reads them, and the scaffold manifest's guide list is always empty.
 - **The glossary exists in three places.** The glossary guide defines 87 terms and the generated `GLOSSARY.md` template 34, with 23 in both and different wording for 11 of those; the repository's own `GLOSSARY.md` holds PFT's terms. [#126](https://github.com/malcolmhoward/project-foundation-template/issues/126) proposes terms defined in each module and a glossary built from them.
@@ -34,7 +34,7 @@ A preset's `features` dictionary is computed from its principle list when `core/
 
 ### 2. Education-only principles go into one short file
 
-When a preset lists education-only principles, the generator writes `docs/PRINCIPLES.md`, starting with a `TEMPLATE NOTICE:` line. Each principle gets a section with its name, WHY, WHAT, and RISK, and a `[REPLACE: how this project applies it, or why it doesn't]` prompt. The longer education text stays in PFT; a new command, `--show-principle ID`, prints it. Today only enterprise lists such principles, so only enterprise writes the file. A run without a preset has no principle list and writes no `docs/PRINCIPLES.md`.
+When a preset lists education-only principles, the generator writes `docs/PRINCIPLES.md`, starting with a `TEMPLATE NOTICE:` line. Each principle gets a section with its name, WHY, WHAT, and RISK, and a `[REPLACE: how this project applies it, or why it doesn't]` prompt. The longer education text stays in PFT; a new command, `--show-principle ID`, prints it. Each section is headed with the principle's name and ID, and keeps that heading across PFT versions, so links to it stay valid, and a project can later move a section into a page of its own and leave a link in its place. Today only enterprise lists such principles, so only enterprise writes the file. A run without a preset has no principle list and writes no `docs/PRINCIPLES.md`.
 
 Before writing it, the generator shows the principles together:
 - **Interactive:** each principle's WHY, WHAT, and RISK, a 3-second pause, and one question, as for the other principles.
@@ -126,6 +126,10 @@ Counts below are from `main` at `b2e87bb`, as in Context.
 ### Alternative 10: Two ADRs, one for presets and one for guides
 - **Pros**: each could be accepted on its own.
 - **Cons**: both answer [#116](https://github.com/malcolmhoward/project-foundation-template/issues/116)'s one question, how the library reaches projects, and `docs/PRINCIPLES.md` depends on the preset map.
+
+### Alternative 11: An index page, with a page per principle
+- **Pros**: each principle's page can grow on its own, with its own history and owner, and the index stays short.
+- **Cons**: one file per education-only principle in the preset, plus the index (17 for enterprise), to customize, where most projects are likely to write a sentence or two per principle, and a page whose only content is that a principle isn't used; detail copied into the pages would freeze PFT's text in the project and need the same claim check as guides. Worth revisiting if projects write long sections, or if more presets list education-only principles; the stable section headings in Decision 2 let a project split the file itself.
 
 ## Principle Alignment
 
