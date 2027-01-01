@@ -160,8 +160,17 @@ class TestPresetsAndListings:
         import core.principles
         expected = getattr(core.principles, catalog, None) or getattr(core.guides, catalog)
         out = run("generate_foundation.py", flag, home=home).stdout
+        # Catalog entries are the only lines indented four spaces before "- ". Footers
+        # (such as the --show-principle hint, ADR 0012) must not use that shape, or they
+        # would be read as entries here.
         listed = re.findall(r"^    - ([a-z0-9-]+)", out, re.M)
         assert sorted(listed) == sorted(expected)
+
+    def test_list_principles_footer_names_show_principle(self, home):
+        """The footer points to the command that prints a principle's full text (ADR 0012)."""
+        out = run("generate_foundation.py", "--list-principles", home=home).stdout
+        footer = out.split("Total principles:", 1)[1]
+        assert "python generate_foundation.py --show-principle <id>" in footer
 
     def test_flags_add_to_a_preset(self, tmp_path, home):
         """Standard leaves ADR off; `--include-adr` used to be overridden by the preset."""
@@ -814,10 +823,17 @@ def _run_hook(repo):
 
 @pytest.fixture
 def generated_repo(tmp_path, home):
-    """A fully generated project in a new git repository, with everything staged."""
+    """A fully generated project in a new git repository, with everything staged.
+
+    `--preset enterprise --all` writes every file the generator can: --all turns on each
+    file-generating argument, and the preset adds docs/PRINCIPLES.md, which only a preset
+    that lists education-only principles writes (ADR 0012).
+    """
     repo = tmp_path / "repo"
     assert generate(repo, home, "--quiet", "--preset", "enterprise", "--all",
                     "--include-generation-log").returncode == 0
+    for path in ("docs/PRINCIPLES.md", "GLOSSARY.md", "MAINTAINERS.md", "SCAFFOLD_MANIFEST.md"):
+        assert (repo / path).exists(), path
     _git(repo, "init", "-q")
     _git(repo, "add", "-A")
     return repo

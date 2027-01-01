@@ -19,6 +19,7 @@ Usage:
     python generate_foundation.py --list-presets
     python generate_foundation.py --list-principles
     python generate_foundation.py --list-guides
+    python generate_foundation.py --show-principle roadmap
 
 Copyright (c) 2025 Malcolm Howard
 Licensed under the Apache License, Version 2.0
@@ -46,6 +47,7 @@ from core.config import (
     generator_folder_error,
     apply_preset_to_args,
     include_option_help,
+    build_parser,
 )
 
 from core.generator import EthicalFoundationGenerator
@@ -75,6 +77,8 @@ from core.principles import (
     USABILITY_PRINCIPLES,
     WORKFLOW_PRINCIPLES,
     AUTOMATION_PRINCIPLES,
+    ALL_EDUCATION,
+    PRINCIPLE_ARGS,
     list_all_principles,
 )
 
@@ -219,8 +223,87 @@ Generate files via:
   - --include-*               Add an optional template set (e.g. --include-changelog); see --help for the flags
   - --all                     Include all optional templates
 
-For detailed principle information, see the documentation.
+A preset's principle list decides what it generates. A principle with a template
+gets its file; a principle without one gets a short section in docs/PRINCIPLES.md
+(today only the enterprise preset lists such principles).
+
+For one principle's full explanation:
+  python generate_foundation.py --show-principle <id>
 """)
+
+
+def principle_delivery(principle_id: str) -> str:
+    """Say how a principle reaches a generated project, for --show-principle (ADR 0012)."""
+    presets = [name for name in get_preset_names()
+               if principle_id in get_preset(name).get("principles", [])]
+    listed_by = f"Presets that list it: {', '.join(presets) if presets else 'none'}."
+    if principle_id not in PRINCIPLE_ARGS:
+        return ("It produces no file. A preset that lists it writes a short section for it\n"
+                f"in docs/PRINCIPLES.md. {listed_by}")
+    arg_names = PRINCIPLE_ARGS[principle_id]
+    if not arg_names:
+        return "Its file is a core file, written on every run."
+    # The option for each argument, read from the parser so it can't drift from --help.
+    # Deliberate use of the private `_actions` list: argparse has no public iterator.
+    options = [action.option_strings[0] for action in build_parser()._actions
+               if action.dest in arg_names and action.option_strings]
+    if principle_id == "security":
+        # The enhanced policy replaces the basic SECURITY.md (core/generator.py), so saying
+        # "its file is written" for strict, enterprise or --all would claim too much.
+        enhanced = [name for name in get_preset_names()
+                    if "enhanced-security" in get_preset(name).get("principles", [])]
+        return (f"Its file, the basic SECURITY.md, is written with {' or '.join(options)}, or by "
+                f"a preset that lists it.\n{listed_by}\n"
+                "When enhanced-security is also on, the enhanced policy replaces the basic "
+                "file, and one\nSECURITY.md is written. That is the case with "
+                f"--include-enhanced-security, with --all,\nand in the presets "
+                f"{' and '.join(enhanced)}.")
+    return (f"Its file is written with {' or '.join(options)}, with --all, or by a preset "
+            f"that lists it.\n{listed_by}")
+
+
+def show_principle(principle_id: str) -> int:
+    """Print one principle's full education text (ADR 0012, Decision 2).
+
+    WHAT: The principle's name, WHY, WHAT and RISK, its education text, and how it reaches
+          a generated project.
+    WHY:  docs/PRINCIPLES.md holds only the short WHY, WHAT and RISK of each principle, so
+          the prompts in it aren't buried; the longer text stays in PFT, and this command
+          is how to read it.
+
+    Returns:
+        Exit code: 0, or 2 for an unknown ID (as argparse exits for an invalid argument)
+    """
+    # IDs are lowercase; accept any letter case and stray spaces, as --preset does.
+    pid = principle_id.strip().lower()
+    if pid not in ALL_PRINCIPLES:
+        print(f"""Error: unknown principle '{principle_id}'. To see the valid IDs, run:
+  python generate_foundation.py --list-principles
+""", file=sys.stderr, end="")
+        return 2
+
+    info = ALL_PRINCIPLES[pid]
+    version = PRINCIPLE_VERSIONS.get(pid, "")
+    # The same block the generator shows before writing a principle's file.
+    print(f"""
+{'='*70}
+📖 PRINCIPLE: {info['name']} ({pid}, v{version})
+{'='*70}
+
+❓ WHY IT MATTERS:
+{info['why']}
+
+📋 WHAT IT DOES:
+{info['what']}
+
+⚠️  RISK WITHOUT IT:
+{info['risk']}
+{ALL_EDUCATION.get(pid, '')}
+{'-'*70}
+HOW IT REACHES A PROJECT:
+{principle_delivery(pid)}
+""")
+    return 0
 
 
 def show_guides():
@@ -265,7 +348,7 @@ They complement principles by offering practical implementation guidance.
 Total guides: {len(list_all_guides())}
 
 Guides are reference content: they are not written into generated projects
-yet (planned for v3.8.0, issue #116). Read them through the Python API,
+yet (a later step of ADR 0012, issue #116). Read them through the Python API,
 e.g. core.guides.get_guide_content("onboarding").
 """)
 
@@ -303,7 +386,8 @@ def main() -> int:
 
     This function orchestrates the generation process:
     1. Parse command-line arguments
-    2. Handle list commands (--list-presets, --list-principles, --list-guides)
+    2. Handle discovery commands (--list-presets, --list-principles, --list-guides,
+       --show-principle)
     3. Load and merge configuration
     4. Apply preset if specified
     5. Validate arguments
@@ -330,6 +414,10 @@ def main() -> int:
     if getattr(args, "list_guides", False):
         show_guides()
         return 0
+
+    # `is not None`, so that an empty ID gets the unknown-ID error and not a generation run.
+    if getattr(args, "show_principle", None) is not None:
+        return show_principle(args.show_principle)
 
     # Load the config file, then merge it with the arguments (CLI takes precedence)
     config_path = getattr(args, "config_path", None)
@@ -388,6 +476,7 @@ Discovery commands:
   python generate_foundation.py --list-presets
   python generate_foundation.py --list-principles
   python generate_foundation.py --list-guides
+  python generate_foundation.py --show-principle <id>
 """)
         return 1
 

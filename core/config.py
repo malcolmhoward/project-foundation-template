@@ -17,8 +17,11 @@ import sys
 from pathlib import Path
 from typing import Dict, Any, Optional, Tuple
 
+from core.deprecations import deprecation_message
 from core.utils import SCRIPT_VERSION, CONFIG_FILES
-from core.presets import NO_PRESET, PRESET_CHOICES, RECOMMENDED_PRESET
+from core.presets import (NO_PRESET, PRESET_CHOICES, RECOMMENDED_PRESET, feature_name,
+                          features_for_principles)
+from core.principles import PRINCIPLE_ARGS, get_education_only_principles
 
 
 # The folder that holds generate_foundation.py and core/: the PFT clone, or a copy of PFT
@@ -129,6 +132,7 @@ DEFAULT_VALUES = {
     "preset": None,
     "plugins_dir": None,
     "list_principles": False,
+    "show_principle": None,
     "list_guides": False,
     "list_presets": False,
     # v3.7.0: Generation log
@@ -423,6 +427,9 @@ Examples:
     python generate_foundation.py --list-principles
     python generate_foundation.py --list-guides
 
+  Read one principle's full explanation:
+    python generate_foundation.py --show-principle roadmap
+
   Using config file:
     python generate_foundation.py --config .foundationrc
 
@@ -654,7 +661,8 @@ Config file format (.foundationrc):
               f"starting point: --include-* flags and --all add to it. '{NO_PRESET}' "
               "applies no preset: only the core files plus the --include-* flags or --all "
               f"given are generated. On the command line, '{NO_PRESET}' also overrides a "
-              "preset set in the config file.")
+              "preset set in the config file. A preset's principle list decides its files; "
+              "principles that produce no file get a section in docs/PRINCIPLES.md.")
     )
 
     parser.add_argument(
@@ -669,6 +677,15 @@ Config file format (.foundationrc):
         dest="list_principles",
         action="store_true",
         help="Show available governance principles and exit"
+    )
+
+    # ADR 0012: the full education text stays in PFT; docs/PRINCIPLES.md holds only each
+    # principle's WHY, WHAT and RISK, and this command prints the rest.
+    parser.add_argument(
+        "--show-principle",
+        dest="show_principle",
+        metavar="ID",
+        help="Show one principle's full education text and exit (IDs: --list-principles)"
     )
 
     parser.add_argument(
@@ -707,34 +724,57 @@ def include_option_help() -> list:
                  or action.option_strings[0].startswith("--include-"))]
 
 
-# Preset feature names and the arguments they set. Other --include-* flags (glossary,
-# maintainers, manifest, generation log) are not set by presets and combine with them.
-PRESET_FEATURE_ARGS = {
-    "code_of_conduct": "include_coc",
-    "security": "include_security",
-    "changelog": "include_changelog",
-    "issue_templates": "include_github_templates",
-    "pr_template": "include_github_templates",  # Combined with issue templates
-    "enhanced_security": "include_enhanced_security",
-    "secrets_detection": "include_secrets_detection",
-    "adr": "include_adr",
-    "ci_workflow": "include_ci",
-}
+def _preset_feature_args() -> dict:
+    """The feature -> argument pairs PRESET_FEATURE_ARGS held, built from the principle map.
+
+    glossary and maintainers are left out: the old dictionary never had them, and code
+    that still reads it should see what it always saw.
+    """
+    return {feature_name(principle_id): arg_names[0]
+            for principle_id, arg_names in PRINCIPLE_ARGS.items()
+            if arg_names and principle_id not in ("glossary", "maintainers")}
+
+
+def __getattr__(name):
+    """Serve the deprecated PRESET_FEATURE_ARGS with a DeprecationWarning (PEP 562).
+
+    The principle map in core.principles replaced it (ADR 0012). The name keeps working
+    until the version core/deprecations.py records, because a removal is a breaking change
+    (SEMANTIC_VERSIONING.md).
+    """
+    if name == "PRESET_FEATURE_ARGS":
+        import warnings
+        warnings.warn(deprecation_message(name), DeprecationWarning, stacklevel=2)
+        return _preset_feature_args()
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
 
 
 def preset_enabled_args(preset_config: Dict[str, Any]) -> set:
     """
     Return the names of the arguments a preset turns on.
 
+    WHAT: Translates the preset's features into argument names through the principle map
+          in core/principles (PRINCIPLE_ARGS), the one place that says which arguments a
+          principle turns on (ADR 0012).
+    WHY:  core/presets computes `features` from each preset's principle list, so reading
+          `features` follows the principle list, and a dictionary that holds only
+          `features` (as callers and tests build) keeps working. A dictionary with
+          `principles` and no `features` is computed the same way here.
+
     Args:
-        preset_config: Preset configuration dict with 'features' key
+        preset_config: Preset configuration dict with a 'features' or 'principles' key
 
     Returns:
         Set of argument names (e.g. "include_ci") for the features the preset enables
     """
-    features = (preset_config or {}).get("features", {})
-    return {arg_name for feature_name, arg_name in PRESET_FEATURE_ARGS.items()
-            if features.get(feature_name)}
+    preset_config = preset_config or {}
+    features = preset_config.get("features")
+    if features is None:
+        features = features_for_principles(preset_config.get("principles", []))
+    return {arg_name
+            for principle_id, arg_names in PRINCIPLE_ARGS.items()
+            if features.get(feature_name(principle_id))
+            for arg_name in arg_names}
 
 
 def apply_preset_to_args(args, preset_config: Dict[str, Any]):
@@ -746,15 +786,25 @@ def apply_preset_to_args(args, preset_config: Dict[str, Any]):
     file. `--preset standard --include-adr` therefore generates the standard files
     plus the ADR templates.
 
+    The preset's principle list decides both parts (ADR 0012): principles with a file
+    turn on that file's argument, and the others (education-only) are recorded in
+    `args.education_only_principles` for docs/PRINCIPLES.md.
+
     Args:
         args: Parsed arguments namespace
-        preset_config: Preset configuration dict with 'features' key
+        preset_config: Preset configuration dict with 'features' and 'principles' keys
 
     Returns:
         Modified args namespace
     """
     for arg_name in preset_enabled_args(preset_config):
         setattr(args, arg_name, True)
+
+    # The preset's principles that produce no file: the generator writes one
+    # section for each into docs/PRINCIPLES.md (ADR 0012). Set only by a preset, so a run
+    # without one, --all included, writes no such file.
+    args.education_only_principles = get_education_only_principles(
+        (preset_config or {}).get("principles", []))
 
     return args
 

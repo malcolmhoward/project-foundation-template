@@ -271,7 +271,7 @@ Before committing one-off scripts, ask: "Could this help other projects?"
 | strict | 12 | Security-sensitive projects |
 | enterprise | 30 | Large organizations, regulated industries |
 
-A preset's count is the number of principles it lists, not the number of files it generates. Strict and enterprise generate the same files.
+A preset's count is the number of principles it lists, not the number of files it generates. The list decides the files (ADR 0012): a principle in `PRINCIPLE_ARGS` (`core/principles/`) writes its file (when `enhanced-security` is on, as in strict, enterprise and `--all`, its SECURITY.md replaces the basic one from `security`), and the others (`EDUCATION_ONLY_PRINCIPLES`) each get a section in `docs/PRINCIPLES.md`, which today only enterprise writes.
 
 ## Commands
 
@@ -291,6 +291,7 @@ python generate_foundation.py --project-name "MyProject" --author-name "Author" 
 python generate_foundation.py --list-presets
 python generate_foundation.py --list-principles
 python generate_foundation.py --list-guides
+python generate_foundation.py --show-principle roadmap
 
 # Validate customization before committing (v3.7.0)
 python validate_customization.py ./output

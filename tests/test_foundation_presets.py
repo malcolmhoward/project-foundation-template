@@ -36,12 +36,14 @@ class TestPresetsDefinition(unittest.TestCase):
         self.assertIn(RECOMMENDED_PRESET, PRESETS)
 
     def test_default_preset_is_a_deprecated_alias_that_warns(self):
-        """DEFAULT_PRESET still works for one release, and each use warns (#168)."""
+        """DEFAULT_PRESET still works until v4.0.0, and each use warns (#168)."""
         import core
         import core.presets
         for module in (core.presets, core):
             with self.subTest(module=module.__name__):
-                with self.assertWarnsRegex(DeprecationWarning, "use RECOMMENDED_PRESET"):
+                with self.assertWarnsRegex(
+                        DeprecationWarning,
+                        r"will be removed in v4\.0\.0; use RECOMMENDED_PRESET"):
                     self.assertEqual(module.DEFAULT_PRESET, RECOMMENDED_PRESET)
                 with self.assertWarns(DeprecationWarning):
                     exec(f"from {module.__name__} import DEFAULT_PRESET", {})
@@ -214,7 +216,50 @@ class TestPresetHierarchy(unittest.TestCase):
 
 
 class TestFeatureFlags(unittest.TestCase):
-    """Test feature flags in presets."""
+    """Test feature flags in presets.
+
+    `features` is computed from each preset's principle list when core.presets is
+    imported (ADR 0012); these tests read it as callers always have.
+    """
+
+    def test_features_have_the_same_keys_in_every_preset(self):
+        """Every key is present in every preset, so `features[key]` never raises."""
+        expected = {
+            "readme", "contributing", "license", "gitignore", "code_of_conduct",
+            "security", "changelog", "issue_templates", "pr_template",
+            "enhanced_security", "secrets_detection", "adr", "ci_workflow",
+            "glossary", "maintainers",
+        }
+        for name, preset in PRESETS.items():
+            with self.subTest(preset=name):
+                self.assertEqual(set(preset["features"]), expected)
+
+    def test_features_follow_the_principle_list(self):
+        """A feature is on exactly when the preset lists its principle (#116)."""
+        for name, preset in PRESETS.items():
+            for key, value in preset["features"].items():
+                if key == "gitignore":  # a core file with no principle
+                    self.assertTrue(value)
+                    continue
+                with self.subTest(preset=name, feature=key):
+                    self.assertEqual(value, key.replace("_", "-") in preset["principles"])
+
+    def test_only_enterprise_has_glossary_and_maintainers(self):
+        """Enterprise lists both principles, so it now generates both files."""
+        for name, preset in PRESETS.items():
+            with self.subTest(preset=name):
+                self.assertEqual(preset["features"]["glossary"], name == "enterprise")
+                self.assertEqual(preset["features"]["maintainers"], name == "enterprise")
+
+    def test_strict_features_are_what_they_were(self):
+        """Strict's output is unchanged: the hand-written dictionary, plus the two new keys."""
+        self.assertEqual(STRICT_PRESET["features"], {
+            "readme": True, "contributing": True, "license": True, "gitignore": True,
+            "code_of_conduct": True, "security": True, "changelog": True,
+            "issue_templates": True, "pr_template": True, "enhanced_security": True,
+            "secrets_detection": True, "adr": True, "ci_workflow": True,
+            "glossary": False, "maintainers": False,
+        })
 
     def test_minimal_has_core_features_only(self):
         """Minimal should only enable core features."""
@@ -225,6 +270,8 @@ class TestFeatureFlags(unittest.TestCase):
         self.assertTrue(features["gitignore"])
         self.assertFalse(features["code_of_conduct"])
         self.assertFalse(features["security"])
+        self.assertEqual(sorted(key for key, value in features.items() if value),
+                         ["contributing", "gitignore", "license", "readme"])
 
     def test_standard_has_ci_workflow(self):
         """Standard should include CI workflow."""

@@ -9,7 +9,7 @@ Accepted (implemented with two differences; see the notes below)
 flags given, so the "Use default preset" example and the `DEFAULT_PRESET` fallback under
 Implementation below describe the original design, not the code. `RECOMMENDED_PRESET`
 (called `DEFAULT_PRESET` until #168, which keeps the old name as a deprecated alias that
-warns on each use, until #170 removes it) names
+warns on each use, until v4.0.0 removes it; see #170) names
 the recommended preset. A preset also never turns off a feature requested with an
 `--include-*` flag, `--all`, or the config file; flags add to the preset's files.
 
@@ -99,11 +99,8 @@ STANDARD_PRESET = {
         "pr-template",
         "ci-workflow",
     ],
-    "features": {
-        "readme": True,
-        "contributing": True,
-        # ... feature flags
-    },
+    # "features" is no longer written by hand: since ADR 0012 it is computed
+    # from the principle list above when core/presets is imported.
     "recommended_for": [
         "Active open source projects",
         "Projects with regular contributions",
@@ -208,6 +205,7 @@ class EthicalFoundationGenerator:
 - [ADR 0003: Advisory Expiration System](0003-advisory-expiration.md) (v2.6.0)
 - [ADR 0004: Modular Package Architecture](0004-modular-package-architecture.md) (v2.6.0)
 - [ADR 0006: Plugin Architecture](0006-plugin-architecture.md) (v2.11.0)
+- [ADR 0012: How Guides and Principles Reach Generated Projects](0012-guide-and-principle-delivery.md)
 
 ## References
 

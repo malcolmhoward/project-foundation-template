@@ -14,6 +14,13 @@ This modular structure allows:
     - Selective loading for presets
     - Easy addition of new principles
     - Clear separation of concerns
+
+How a principle reaches a generated project (ADR 0012):
+    - PRINCIPLE_ARGS: the principles that have files, and the generator arguments
+      that write them
+    - EDUCATION_ONLY_PRINCIPLES: the principles that produce no file; a preset
+      that lists them gives each a section in docs/PRINCIPLES.md
+Every principle is in exactly one of the two.
 """
 
 from .readme import PRINCIPLE as README_PRINCIPLE, EDUCATION as README_EDUCATION
@@ -193,6 +200,93 @@ PRINCIPLE_VERSIONS = {
 }
 
 
+# ---------------------------------------------------------------------------
+# How each principle reaches a generated project (ADR 0012)
+#
+# WHAT: PRINCIPLE_ARGS maps a principle to the generator arguments that write its file.
+#       EDUCATION_ONLY_PRINCIPLES lists the principles that have no file.
+# WHY:  Presets used to carry a hand-written `features` dictionary next to their
+#       principle list, and only `features` was read, so the two drifted: strict
+#       (12 principles) and enterprise (30) generated the same files (#116). With
+#       one map, a preset's principle list decides what it generates.
+# HOW:  core/presets computes each preset's `features` from this map, and
+#       core/config turns the features into arguments. A new principle must be
+#       added to one of the two (tests/test_principle_delivery.py checks it).
+# ---------------------------------------------------------------------------
+
+# Principle ID -> the generator arguments (argparse dest names) that write its file.
+PRINCIPLE_ARGS = {
+    # Always written, so no argument is needed.
+    "readme": (),
+    "contributing": (),
+    "license": (),
+    "code-of-conduct": ("include_coc",),
+    # security and enhanced-security each have an argument; when both are on, the
+    # generator writes one SECURITY.md, the enhanced one (core/generator.py).
+    "security": ("include_security",),
+    "enhanced-security": ("include_enhanced_security",),
+    # Writes .pre-commit-config.yaml and the hook script. The pre-commit-hooks
+    # principle is education-only.
+    "secrets-detection": ("include_secrets_detection",),
+    # One argument writes the issue templates and the PR template together.
+    "issue-templates": ("include_github_templates",),
+    "pr-template": ("include_github_templates",),
+    "changelog": ("include_changelog",),
+    "adr": ("include_adr",),
+    "ci-workflow": ("include_ci",),
+    "glossary": ("include_glossary",),
+    "maintainers": ("include_maintainers",),
+}
+# .gitignore is deliberately not here: it is a core file with no principle.
+
+# Principles that produce no file. A preset that lists any of them writes
+# docs/PRINCIPLES.md, with one short section for each; --show-principle ID prints
+# the full education text.
+EDUCATION_ONLY_PRINCIPLES = [
+    # v2.10.0
+    "quality-assurance",
+    "code-standards",
+    "performance-standards",
+    "compliance-policy",
+    "audit-logging",
+    "versioning",
+    "dependency-scanning",
+    "container-support",
+    "internationalization",
+    "accessibility",
+    "deprecation-policy",
+    # v3.3.0
+    "roadmap",
+    "branch-naming",
+    "conventional-commits",
+    # v3.4.0
+    "pre-commit-hooks",
+    "error-handling",
+]
+
+
+def get_principle_args(principle_ids) -> set:
+    """Return the generator arguments that a list of principles sets to True.
+
+    Args:
+        principle_ids: Principle identifiers, for example a preset's list
+
+    Returns:
+        Set of argument names (e.g. "include_ci"). Education-only and unknown
+        principles turn on nothing.
+    """
+    return {arg for pid in principle_ids for arg in PRINCIPLE_ARGS.get(pid, ())}
+
+
+def get_education_only_principles(principle_ids) -> list:
+    """Return the education-only principles in a list, in the order given, once each.
+
+    A preset gets one docs/PRINCIPLES.md section for each of these principles.
+    """
+    education_only = set(EDUCATION_ONLY_PRINCIPLES)
+    return [pid for pid in dict.fromkeys(principle_ids) if pid in education_only]
+
+
 def get_principle(name: str) -> dict:
     """Get a principle by name.
 
@@ -305,6 +399,11 @@ __all__ = [
     "AUTOMATION_PRINCIPLES",
     # Version mapping
     "PRINCIPLE_VERSIONS",
+    # How principles reach generated projects (ADR 0012)
+    "PRINCIPLE_ARGS",
+    "EDUCATION_ONLY_PRINCIPLES",
+    "get_principle_args",
+    "get_education_only_principles",
     # Helper functions
     "get_principle",
     "get_education",

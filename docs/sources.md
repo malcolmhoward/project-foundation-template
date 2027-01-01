@@ -154,6 +154,14 @@ Checked 2026-10-27 unless stated otherwise.
   know when to release 1.0.0?": "If your software is being used in production, it should probably already be 1.0.0. If
   you have a stable API on which users have come to depend, you should be 1.0.0." No source was found for how widely
   SemVer is used, so the versioning principle makes no claim about adoption.
+  - Checked 2026-12-30, for SEMANTIC_VERSIONING.md's Deprecations rule. [Specification
+    items](https://semver.org/spec/v2.0.0.html#semantic-versioning-specification-semver) 7 and 8 (the numbered items
+    have no anchors of their own): item 7, MINOR "MUST be incremented if any public API functionality is marked as
+    deprecated"; item 8, MAJOR "MUST be incremented if any backward incompatible changes are introduced to the public
+    API". [FAQ "How should I handle deprecating
+    functionality?"](https://semver.org/spec/v2.0.0.html#how-should-i-handle-deprecating-functionality): "Before you
+    completely remove the functionality in a new major release there should be at least one minor release that
+    contains the deprecation". The page says nothing about security fixes or urgent removals.
 - **Conventional Commits 1.0.0:** https://www.conventionalcommits.org/en/v1.0.0/. feat "correlates with MINOR", fix
   "correlates with PATCH", and a `BREAKING CHANGE:` footer or `!` introduces a breaking change "correlating with MAJOR".
   "Types other than feat and fix MAY be used"; "Additional types are not mandated by the Conventional Commits

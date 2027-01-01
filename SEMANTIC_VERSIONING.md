@@ -77,6 +77,7 @@ These changes do not require a MAJOR bump:
 | Bug fix | PATCH | Fixed Unicode handling |
 | Documentation fix | PATCH | Corrected typo in CONTRIBUTING.md |
 | New optional feature | MINOR | Added secrets detection |
+| A preset gains files | MINOR | Enterprise also writes `GLOSSARY.md`; no file is renamed or removed, and the CHANGELOG lists, for each preset, the files it now writes |
 | Performance improvement | PATCH | Faster template generation |
 
 ## Our Versioning Rules
@@ -113,6 +114,14 @@ Increment MINOR for:
 - New documentation guide
 
 **User impact**: Update to get new features. Existing usage unchanged.
+
+### Deprecations
+
+- **WHAT**: A name, flag or feature that is going away is deprecated first: it keeps working and warns on each use. A deprecation may come in a MINOR release; the removal comes only in a MAJOR release. The one exception to deprecating first is a removal for harm (see Urgent removals, below).
+- **WHY**: Removing something is a breaking change, and a warning that names no version gives users nothing to plan around (see the [deprecation-policy principle](core/principles/deprecation_policy.py)).
+- **HOW**: Each deprecated name states its removal version in its warning and in the register in `core/deprecations.py`, and the CHANGELOG lists it under Deprecated. A test fails when the version reaches a name's removal version while the name is still served.
+- **Urgent removals**: A removal that can't wait for the next planned MAJOR release brings that release forward. When keeping something risks harm (a security hole, a legal problem, personal data), the MAJOR release goes out as soon as the fix is ready, without a deprecation in a MINOR release first, and the CHANGELOG records the reason under Security or Removed.
+- **What Semantic Versioning asks**: In [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.html), a deprecation increments MINOR and a backward-incompatible change increments MAJOR ([items 7 and 8](https://semver.org/spec/v2.0.0.html#semantic-versioning-specification-semver)); [its FAQ](https://semver.org/spec/v2.0.0.html#how-should-i-handle-deprecating-functionality) asks for at least one MINOR release with the deprecation before the removal. The specification has no exception for urgent removals, so a MAJOR release is the way to make an urgent removal; skipping the deprecation for harm departs from the FAQ's advice, not from a requirement.
 
 ### MAJOR Increments (x.0.0 to y.0.0)
 

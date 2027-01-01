@@ -26,25 +26,8 @@ LIGHT_PRESET = {
         "security",
         "changelog",
     ],
-    "features": {
-        # Core files
-        "readme": True,
-        "contributing": True,
-        "license": True,
-        "gitignore": True,
-        # Governance files
-        "code_of_conduct": True,
-        "security": True,
-        "changelog": True,
-        # GitHub templates
-        "issue_templates": False,
-        "pr_template": False,
-        # Advanced features
-        "enhanced_security": False,
-        "secrets_detection": False,
-        "adr": False,
-        "ci_workflow": False,
-    },
+    # "features" is not written here: core/presets computes it from the principle
+    # list above when the package is imported (ADR 0012).
     "recommended_for": [
         "Small open source projects",
         "Projects with occasional contributors",
